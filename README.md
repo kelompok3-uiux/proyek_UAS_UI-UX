@@ -21,5 +21,5 @@ Buka folder di VS Code, klik kanan index.html, pilih "Open with Live Server".
 - Arkan: Tampilan awal & Halaman Login
 - Arga: dashboard
 - Aufa: dokter
-- Syifa: Laporan & penggunaan Aplikasi
-- Tian: Rekam medis
+- Syifa: Laporan & Penggunaan Aplikasi
+- Tian: Rekam Medis
