@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head><meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0"><title>Klinik Medika Pratama K3</title></head>
+<script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    document.getElementById('menuBtn').onclick = () =>
+      document.getElementById('menu').classList.toggle('hidden');
+  </script>
+<body class="font-sans text-gray-800">
+ <nav class="px-6 py-3 border-b">
+  <div class="flex justify-between items-center">
+
+    <!-- Logo + nama klinik dalam satu kelompok -->
+    <a href="#beranda" class="flex items-center gap-2">
+      <img src="assets/images/logo.svg" alt="Logo" class="w-28 h-28 object-contain">
+      <span class="font-semibold text-teal-700">Klinik Medika Pratama K3</span>
+    </a>
+
+    <button id="menuBtn" class="md:hidden text-2xl">☰</button>
+
+    <ul id="menu" class="hidden flex-col gap-3 mt-4 md:flex md:flex-row md:gap-6 md:mt-0 md:items-center">
+      <li><a href="#beranda">Beranda</a></li>
+      <li><a href="#layanan">Layanan</a></li>
+      <li><a href="#tentang">Tentang</a></li>
+      <li><a href="login.html" class="bg-teal-700 text-white px-4 py-2 rounded">Login</a></li>
+    </ul>
+
+  </div>
+</nav>
+
+   <section id="beranda" class="bg-teal-50 px-6 py-12">
+  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-8">
+    <div class="md:w-1/2">
+      <h2 class="text-3xl font-semibold">Layanan kesehatan cepat, akurat dan terpercaya.</h2>
+      <p class="mt-2">Pemeriksaan umum, gigi, dan K3 untuk masyarakat maupun perusahaan.</p>
+      <div class="mt-4 flex gap-3">
+        <a href="login.html" class="bg-teal-700 text-white px-4 py-2 rounded">Daftar Sekarang</a>
+        <a href="#layanan" class="border border-teal-700 px-4 py-2 rounded">Lihat Layanan</a>
+      </div>
+    </div>
+    <img src="assets/images/klinik.svg" alt="Klinik" class="md:w-1/2 w-full rounded-lg object-cover h-64">
+  </div>
+</section>
+
+<section class="bg-teal-700 text-white px-6 py-8">
+  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+    <div><p class="text-3xl font-semibold">10+</p><p class="text-sm">Dokter</p></div>
+    <div><p class="text-3xl font-semibold">1.000+</p><p class="text-sm">Pasien</p></div>
+    <div><p class="text-3xl font-semibold">3</p><p class="text-sm">Layanan</p></div>
+    <div><p class="text-3xl font-semibold">08:30</p><p class="text-sm">Jam buka</p></div>
+  </div>
+</section>
+
+<section id="layanan" class="bg-gray-50 px-6 py-12">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="text-2xl md:text-3xl font-semibold text-center">Layanan Kami</h2>
+    <p class="text-center text-gray-600 mt-2">Pelayanan kesehatan lengkap untuk Anda dan keluarga.</p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+
+      <div class="bg-white rounded-xl shadow p-6 text-center hover:shadow-lg hover:-translate-y-1 transition">
+        <div class="w-14 h-14 mx-auto flex items-center justify-center rounded-full bg-teal-100 text-2xl">🩺</div>
+        <h3 class="font-semibold text-lg mt-4">Pemeriksaan Umum</h3>
+        <p class="text-gray-600 mt-2">Konsultasi dan pemeriksaan kesehatan dasar bersama dokter umum.</p>
+        <a href="#" class="inline-block mt-4 text-teal-700 font-medium">Selengkapnya →</a>
+      </div>
+
+      <div class="bg-white rounded-xl shadow p-6 text-center hover:shadow-lg hover:-translate-y-1 transition">
+        <div class="w-14 h-14 mx-auto flex items-center justify-center rounded-full bg-teal-100 text-2xl">🦷</div>
+        <h3 class="font-semibold text-lg mt-4">Pemeriksaan Gigi</h3>
+        <p class="text-gray-600 mt-2">Perawatan dan pemeriksaan gigi oleh dokter gigi berpengalaman.</p>
+        <a href="#" class="inline-block mt-4 text-teal-700 font-medium">Selengkapnya →</a>
+      </div>
+
+      <div class="bg-white rounded-xl shadow p-6 text-center hover:shadow-lg hover:-translate-y-1 transition">
+        <div class="w-14 h-14 mx-auto flex items-center justify-center rounded-full bg-teal-100 text-2xl">👁️</div>
+        <h3 class="font-semibold text-lg mt-4">Pemeriksaan Mata</h3>
+        <p class="text-gray-600 mt-2">Pemeriksaan kesehatan mata dan konsultasi dengan dokter mata.</p>
+        <a href="#" class="inline-block mt-4 text-teal-700 font-medium">Selengkapnya →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+ <section id="tentang" class="px-6 py-12 flex gap-6 items-center">
+    <img src="assets/images/tentang.svg" alt="Klinik Medika Pratama" class="w-48 rounded">
+    <div>
+      <h2 class="text-2xl font-semibold">Tentang Kami</h2>
+      <p>Tenaga medis profesional, fasilitas modern, dan rekam medis terintegrasi.</p>
+    </div>
+  </section>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-2 px-6 py-12">
+  <img src="assets/images/dokumentasi1.jpg" alt="Dokumentasi 1" class="rounded-lg w-full h-30 object-cover">
+  <img src="assets/images/dokumentasi2.jpg" alt="Dokumentasi 2" class="rounded-lg w-full h-30 object-cover">
+  <img src="assets/images/dokumentasi3.jpg" alt="Dokumentasi 3" class="rounded-lg w-full h-30 object-cover">
+</div>
+
+<footer class="bg-teal-900 text-teal-50 px-6 py-12">
+  <div class="max-w-6xl mx-auto grid grid-cols-3 md:grid-cols-3 gap-6 text-sm">
+    <div><p class="font-semibold mb-2">Klinik Medika Pratama</p><p>Layanan kesehatan umum, gigi, dan Mata.</p></div>
+    <div><p class="font-semibold mb-2">Kontak</p><p>Jln. Merdeka No. 123</p><p>(021) 12345678</p></div>
+    <div><p class="font-semibold mb-2">Jam Operasional</p><p>Senin - Sabtu</p><p>08:30 - 20:00 WIB</p></div>
+  </div>
+  <p class="text-center text-xs mt-8 border-t border-teal-700 pt-4">&copy; 2026 Klinik Medika Pratama</p>
+</footer>
+</body>
+</html>
