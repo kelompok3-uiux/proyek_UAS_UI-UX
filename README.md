@@ -18,8 +18,8 @@ HTML5, CSS3, JavaScript, Tailwind (frontend), AdminLTE/Bootstrap (admin), pexels
 Buka folder di VS Code, klik kanan index.html, pilih "Open with Live Server".
 
 ## Pembagian tugas/Jobdesk
-- Nama Arkan: Tampilan awal & Halaman Login
-- Nama Arga: dashboard
-- Nama Aufa: dokter
-- Nama Syifa: Laporan & penggunaan Aplikasi
-- Nama Tian: Rekam medis
+- Arkan: Tampilan awal & Halaman Login
+- Arga: dashboard
+- Aufa: dokter
+- Syifa: Laporan & penggunaan Aplikasi
+- Tian: Rekam medis
