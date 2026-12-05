@@ -21,5 +21,5 @@ Buka folder di VS Code, klik kanan index.html, pilih "Open with Live Server".
 - Nama Arkan: Tampilan awal & Halaman Login
 - Nama Arga: dashboard
 - Nama Aufa: dokter
-- Nama Tian: rekam medis
 - Nama Syifa: Laporan & penggunaan Aplikasi
+- Nama Tian: Rekam medis
