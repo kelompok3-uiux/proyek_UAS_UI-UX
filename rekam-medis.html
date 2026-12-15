@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekam Medis</title>
+<style>
+  :root {
+    --ink: #17302e;
+    --muted: #5f7573;
+    --paper: #f3f7f6;
+    --card: #ffffff;
+    --line: #d5e2e0;
+    --teal: #0f766e;
+    --teal-dark: #0b5a54;
+    --danger: #b4443a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: 2px 0 0; color: #a9c4c1; font-size: .9rem; }
+  header a { color: #fff; font-size: .9rem; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+  h2 { margin: 0 0 16px; font-size: 1.1rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .full { grid-column: 1 / -1; }
+  label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+    color: inherit;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--teal);
+    outline-offset: 1px;
+  }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  button {
+    font: inherit;
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--teal);
+    background: var(--teal);
+    color: #fff;
+    cursor: pointer;
+  }
+  button:hover { background: var(--teal-dark); }
+  button.ghost { background: #fff; color: var(--teal); }
+  button.ghost:hover { background: var(--paper); }
+  button.small { padding: 4px 10px; font-size: .85rem; }
+  button.danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+  button.danger:hover { background: #fbeceb; }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .toolbar h2 { margin: 0; }
+  .toolbar input { max-width: 280px; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .92rem; }
+  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  td.rm { font-weight: 700; color: var(--teal-dark); white-space: nowrap; }
+  td.btns { white-space: nowrap; }
+  td.btns button + button { margin-left: 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 6px;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  #toast.show { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Rekam Medis</h1>
+    <p>Catatan kunjungan dan pemeriksaan pasien</p>
+  </div>
+  <a href="dashboard.html">Kembali ke dashboard</a>
+</header>
+
+<main>
+  <section>
+    <h2 id="formTitle">Tambah rekam medis</h2>
+    <form id="form" onsubmit="return false">
+      <div class="grid">
+        <div>
+          <label for="noRm">No. rekam medis</label>
+          <input id="noRm" readonly>
+        </div>
+        <div>
+          <label for="tanggal">Tanggal kunjungan</label>
+          <input id="tanggal" type="date" required>
+        </div>
+        <div>
+          <label for="nama">Nama pasien</label>
+          <input id="nama" required>
+        </div>
+        <div>
+          <label for="umur">Umur (tahun)</label>
+          <input id="umur" type="number" min="0" max="150" required>
+        </div>
+        <div>
+          <label for="jk">Jenis kelamin</label>
+          <select id="jk" required>
+            <option value="">Pilih</option>
+            <option>Laki-laki</option>
+            <option>Perempuan</option>
+          </select>
+        </div>
+        <div>
+          <label for="dokter">Dokter pemeriksa</label>
+          <input id="dokter" required>
+        </div>
+        <div class="full">
+          <label for="keluhan">Keluhan</label>
+          <textarea id="keluhan" required></textarea>
+        </div>
+        <div>
+          <label for="diagnosa">Diagnosa</label>
+          <textarea id="diagnosa" required></textarea>
+        </div>
+        <div>
+          <label for="terapi">Tindakan / obat</label>
+          <textarea id="terapi" required></textarea>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" id="btnSimpan">Simpan rekam medis</button>
+        <button type="button" class="ghost" id="btnBatal" hidden>Batal ubah</button>
+      </div>
+    </form>
+  </section>
+
+  <section>
+    <div class="toolbar">
+      <h2>Daftar rekam medis (<span id="jumlah">0</span>)</h2>
+      <input id="cari" type="search" placeholder="Cari nama, No. RM, atau diagnosa" aria-label="Cari rekam medis">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No. RM</th><th>Tanggal</th><th>Pasien</th><th>Keluhan</th>
+            <th>Diagnosa</th><th>Tindakan / obat</th><th>Dokter</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="isi"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script>
+  const KEY = "rekamMedis";
+  const $ = (id) => document.getElementById(id);
+  let data = [];
+  let editId = null;
+
+  function muat() {
+    try { data = JSON.parse(localStorage.getItem(KEY)) || []; }
+    catch (e) { data = []; }
+  }
+  function simpan() {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function noRmBaru() {
+    const maks = data.reduce((m, d) => Math.max(m, parseInt(d.noRm.replace("RM-", ""), 10) || 0), 0);
+    return "RM-" + String(maks + 1).padStart(4, "0");
+  }
+  function tanggalIndo(iso) {
+    const [y, m, d] = iso.split("-");
+    return `${d}/${m}/${y}`;
+  }
+  function toast(teks) {
+    const t = $("toast");
+    t.textContent = teks;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function reset() {
+    editId = null;
+    $("form").reset();
+    $("noRm").value = noRmBaru();
+    $("tanggal").value = new Date().toISOString().slice(0, 10);
+    $("formTitle").textContent = "Tambah rekam medis";
+    $("btnSimpan").textContent = "Simpan rekam medis";
+    $("btnBatal").hidden = true;
+  }
+
+  function tampil() {
+    const q = $("cari").value.trim().toLowerCase();
+    const hasil = data.filter((d) =>
+      [d.noRm, d.nama, d.diagnosa].some((v) => v.toLowerCase().includes(q)));
+    $("jumlah").textContent = hasil.length;
+    if (!hasil.length) {
+      $("isi").innerHTML = `<tr><td class="empty" colspan="8">${
+        data.length ? "Tidak ada data yang cocok dengan pencarian." : "Belum ada rekam medis. Isi formulir di atas untuk menambahkan."
+      }</td></tr>`;
+      return;
+    }
+    $("isi").innerHTML = hasil
+      .slice()
+      .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.noRm.localeCompare(a.noRm))
+      .map((d) => `
+        <tr>
+          <td class="rm">${esc(d.noRm)}</td>
+          <td>${tanggalIndo(d.tanggal)}</td>
+          <td>${esc(d.nama)}<br><small>${esc(d.jk)}, ${esc(d.umur)} th</small></td>
+          <td>${esc(d.keluhan)}</td>
+          <td>${esc(d.diagnosa)}</td>
+          <td>${esc(d.terapi)}</td>
+          <td>${esc(d.dokter)}</td>
+          <td class="btns">
+            <button class="small ghost" data-aksi="ubah" data-id="${esc(d.id)}">Ubah</button>
+            <button class="small danger" data-aksi="hapus" data-id="${esc(d.id)}">Hapus</button>
+          </td>
+        </tr>`).join("");
+  }
+
+  $("form").addEventListener("submit", () => {
+    if (!$("form").reportValidity()) return;
+    const rekam = {
+      id: editId || String(Date.now()),
+      noRm: $("noRm").value,
+      tanggal: $("tanggal").value,
+      nama: $("nama").value.trim(),
+      umur: $("umur").value,
+      jk: $("jk").value,
+      dokter: $("dokter").value.trim(),
+      keluhan: $("keluhan").value.trim(),
+      diagnosa: $("diagnosa").value.trim(),
+      terapi: $("terapi").value.trim()
+    };
+    if (editId) {
+      data = data.map((d) => (d.id === editId ? rekam : d));
+      toast("Rekam medis diperbarui");
+    } else {
+      data.push(rekam);
+      toast("Rekam medis disimpan");
+    }
+    simpan();
+    reset();
+    tampil();
+  });
+
+  $("btnBatal").addEventListener("click", reset);
+  $("cari").addEventListener("input", tampil);
+
+  $("isi").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-aksi]");
+    if (!btn) return;
+    const rekam = data.find((d) => d.id === btn.dataset.id);
+    if (!rekam) return;
+    if (btn.dataset.aksi === "hapus") {
+      if (confirm(`Hapus rekam medis ${rekam.noRm} (${rekam.nama})?`)) {
+        data = data.filter((d) => d.id !== rekam.id);
+        simpan();
+        if (editId === rekam.id) reset();
+        tampil();
+        toast("Rekam medis dihapus");
+      }
+    } else {
+      editId = rekam.id;
+      ["noRm", "tanggal", "nama", "umur", "jk", "dokter", "keluhan", "diagnosa", "terapi"]
+        .forEach((f) => ($(f).value = rekam[f]));
+      $("formTitle").textContent = "Ubah rekam medis " + rekam.noRm;
+      $("btnSimpan").textContent = "Simpan perubahan";
+      $("btnBatal").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });
+
+  muat();
+  reset();
+  tampil();
+</script>
+</body>
+</html>
