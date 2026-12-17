@@ -1,0 +1,57 @@
+/* Tema Warna Bootstrap sesuai desain Figma */
+:root {
+  --bs-primary: #0f766e;
+  --bs-primary-rgb: 15, 118, 110;
+
+  --bs-light: #f0f9ff;
+  --bs-light-rgb: 240, 249, 255;
+
+  --bs-danger: #ff9696;
+  --bs-danger-rgb: 255, 150, 150;
+
+  --bs-border-color: #e2e8f0;
+}
+
+.btn-primary {
+  --bs-btn-bg: #0f766e;
+  --bs-btn-border-color: #0f766e;
+  --bs-btn-hover-bg: #0b5a54;
+  --bs-btn-hover-border-color: #0b5a54;
+  --bs-btn-active-bg: #0b5a54;
+  --bs-btn-active-border-color: #0b5a54;
+}
+
+.btn-danger {
+  --bs-btn-bg: #ff9696;
+  --bs-btn-border-color: #e2e8f0;
+  --bs-btn-hover-bg: #f27c7c;
+  --bs-btn-hover-border-color: #e2e8f0;
+  --bs-btn-active-bg: #f27c7c;
+  --bs-btn-active-border-color: #e2e8f0;
+}
+
+/* Ukuran & font khusus Sidebar */
+.sidebar {
+  width: 240px;
+}
+
+.profil {
+  width: 220px;
+  height: 84px;
+  border-radius: 0 0 8px 0;
+  font-family: "Gentium Book Plus", serif;
+}
+
+.menu-btn {
+  width: 220px;
+  height: 50px;
+  font-family: "Inria Serif", serif;
+  font-size: 24px;
+}
+
+.btn-logout {
+  width: 192px;
+  height: 50px;
+  font-family: "Inria Serif", serif;
+  font-size: 24px;
+}

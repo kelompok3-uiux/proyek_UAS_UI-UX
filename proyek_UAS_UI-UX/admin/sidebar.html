@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sidebar</title>
+  <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../assets/css/tema.css">
+  <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus&family=Inria+Serif&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <aside class="sidebar bg-light border border-2 d-flex flex-column min-vh-100 pb-3">
+    <!-- Profil -->
+    <div class="profil bg-primary d-flex align-items-center gap-2 text-white shadow-sm px-2">
+      <i class="bi bi-person-circle fs-1 text-light"></i>
+      <div class="lh-sm">
+        <div class="fs-5">Oran Sana. Dc</div>
+        <small class="d-block">Administrator</small>
+        <small class="d-block">ID 48291753</small>
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <nav class="d-flex flex-column mt-5">
+      <a href="main.html" target="showframe" class="btn btn-primary menu-btn active d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+        <span>Dashboard</span>
+        <i class="bi bi-grid text-dark fs-4"></i>
+      </a>
+
+      <div class="d-flex flex-column gap-4 mt-5">
+        <a href="pasien.html" target="showframe" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+          <span>Data Pasien</span>
+          <i class="bi bi-journal-medical text-dark fs-4"></i>
+        </a>
+
+        <a href="dokter.html" target="showframe" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+          <span>Data Dokter</span>
+          <i class="bi bi-bag-plus text-dark fs-4"></i>
+        </a>
+
+        <a href="rekam-medis.html" target="showframe" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+          <span>Rekam Medis</span>
+          <i class="bi bi-journal-text text-dark fs-4"></i>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Logout -->
+    <a href="../login.html" target="_top" class="btn btn-danger btn-logout border border-2 d-flex align-items-center justify-content-between rounded shadow-sm mt-auto ms-3 px-4">
+      <span>LogOut</span>
+      <i class="bi bi-box-arrow-right text-dark fs-4"></i>
+    </a>
+  </aside>
+
+  <script src="../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const menu = document.querySelectorAll('.menu-btn');
+    menu.forEach(btn => {
+      btn.addEventListener('click', () => {
+        menu.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
