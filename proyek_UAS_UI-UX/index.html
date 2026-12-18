@@ -1,109 +1,184 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0"><title>Klinik Medika Pratama K3</title></head>
-<script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    document.getElementById('menuBtn').onclick = () =>
-      document.getElementById('menu').classList.toggle('hidden');
-  </script>
-<body class="font-sans text-gray-800">
- <nav class="px-6 py-3 border-b">
-  <div class="flex justify-between items-center">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klinik Pratama UFA Medika K3</title>
+  <!-- Sesuaikan nama file CSS di folder bootstrap & bootstrap-icons -->
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+</head>
+<body class="bg-offwhite">
 
-    <!-- Logo + nama klinik dalam satu kelompok -->
-    <a href="#beranda" class="flex items-center gap-2">
-      <img src="assets/images/logo.svg" alt="Logo" class="w-28 h-28 object-contain">
-      <span class="font-semibold text-teal-700">Klinik Medika Pratama K3</span>
-    </a>
-
-    <button id="menuBtn" class="md:hidden text-2xl">☰</button>
-
-    <ul id="menu" class="hidden flex-col gap-3 mt-4 md:flex md:flex-row md:gap-6 md:mt-0 md:items-center">
-      <li><a href="#beranda">Beranda</a></li>
-      <li><a href="#layanan">Layanan</a></li>
-      <li><a href="#tentang">Tentang</a></li>
-      <li><a href="login.html" class="bg-teal-700 text-white px-4 py-2 rounded">Login</a></li>
-    </ul>
-
-  </div>
-</nav>
-
-   <section id="beranda" class="bg-teal-50 px-6 py-12">
-  <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-8">
-    <div class="md:w-1/2">
-      <h2 class="text-3xl font-semibold">Layanan kesehatan cepat, akurat dan terpercaya.</h2>
-      <p class="mt-2">Pemeriksaan umum, gigi, dan K3 untuk masyarakat maupun perusahaan.</p>
-      <div class="mt-4 flex gap-3">
-        <a href="login.html" class="bg-teal-700 text-white px-4 py-2 rounded">Daftar Sekarang</a>
-        <a href="#layanan" class="border border-teal-700 px-4 py-2 rounded">Lihat Layanan</a>
+  <!-- 1. Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-teal sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="#">
+        <i class="bi bi-hospital me-2"></i>Klinik Pratama UFA Medika K3
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+          <li class="nav-item"><a class="nav-link active" href="#beranda">Beranda</a></li>
+          <li class="nav-item"><a class="nav-link" href="#tentang">Tentang Kami</a></li>
+          <li class="nav-item"><a class="nav-link" href="#dokumentasi">Dokumentasi</a></li>
+          <li class="nav-item"><a class="nav-link" href="#kontak">Kontak</a></li>
+          <li class="nav-item ms-lg-2">
+            <a href="login.html" class="btn btn-amber btn-sm fw-semibold px-3">Daftar/Login</a>
+          </li>
+        </ul>
       </div>
     </div>
-    <img src="assets/images/klinik.svg" alt="Klinik" class="md:w-1/2 w-full rounded-lg object-cover h-64">
-  </div>
-</section>
+  </nav>
 
-<section class="bg-teal-700 text-white px-6 py-8">
-  <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-    <div><p class="text-3xl font-semibold">10+</p><p class="text-sm">Dokter</p></div>
-    <div><p class="text-3xl font-semibold">1.000+</p><p class="text-sm">Pasien</p></div>
-    <div><p class="text-3xl font-semibold">3</p><p class="text-sm">Layanan</p></div>
-    <div><p class="text-3xl font-semibold">08:30</p><p class="text-sm">Jam buka</p></div>
-  </div>
-</section>
+  <!-- 2. Hero Section (Split-Screen + Bento Grid) -->
+  <section id="beranda" class="py-5">
+    <div class="container">
+      <div class="row align-items-center g-4">
+        <!-- Kiri: Tipografi & CTA -->
+        <div class="col-lg-5">
+          <span class="badge bg-mint text-teal mb-3 px-3 py-2 rounded-pill">SISTEM INFORMASI KLINIK</span>
+          <h1 class="display-5 fw-bold text-dark mb-3">Klinik Pratama<br>UFA Medika K3</h1>
+          <p class="text-muted mb-4">
+            Solusi layanan kesehatan umum, perawatan gigi, serta pemeriksaan K3 yang cepat, akurat, dan terstandarisasi.
+          </p>
+          <a href="#kontak" class="btn btn-teal btn-lg px-4">
+            Komunikasi dengan Kami <i class="bi bi-arrow-right ms-2"></i>
+          </a>
+        </div>
 
-<section id="layanan" class="bg-gray-50 px-6 py-12">
-  <div class="max-w-6xl mx-auto">
-    <h2 class="text-2xl md:text-3xl font-semibold text-center">Layanan Kami</h2>
-    <p class="text-center text-gray-600 mt-2">Pelayanan kesehatan lengkap untuk Anda dan keluarga.</p>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-
-      <div class="bg-white rounded-xl shadow p-6 text-center hover:shadow-lg hover:-translate-y-1 transition">
-        <div class="w-14 h-14 mx-auto flex items-center justify-center rounded-full bg-teal-100 text-2xl">🩺</div>
-        <h3 class="font-semibold text-lg mt-4">Pemeriksaan Umum</h3>
-        <p class="text-gray-600 mt-2">Konsultasi dan pemeriksaan kesehatan dasar bersama dokter umum.</p>
-        <a href="#" class="inline-block mt-4 text-teal-700 font-medium">Selengkapnya →</a>
+        <!-- Kanan: Bento Grid Foto + Blok Warna Kontras -->
+        <div class="col-lg-7">
+          <div class="row g-3">
+            <div class="col-7">
+              <img src="assets/images/tim_dokter.jpg" alt="Tim Dokter" class="img-fluid rounded-4 shadow-sm w-100 h-100 object-fit-cover" style="min-height: 280px;">
+            </div>
+            <div class="col-5 d-flex flex-column gap-3">
+              <img src="assets/images/alatmedis.jpg" alt="Alat Medis" class="img-fluid rounded-4 shadow-sm w-100 object-fit-cover" style="height: 150px;">
+              <div class="bg-teal text-white p-4 rounded-4 shadow-sm flex-grow-1 d-flex flex-column justify-content-center">
+                <h3 class="fw-bold mb-1">24/7</h3>
+                <p class="mb-2 small opacity-75">Layanan K3 & Umum</p>
+                <span class="badge bg-amber text-dark align-self-start">Terakreditasi</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-
-      <div class="bg-white rounded-xl shadow p-6 text-center hover:shadow-lg hover:-translate-y-1 transition">
-        <div class="w-14 h-14 mx-auto flex items-center justify-center rounded-full bg-teal-100 text-2xl">🦷</div>
-        <h3 class="font-semibold text-lg mt-4">Pemeriksaan Gigi</h3>
-        <p class="text-gray-600 mt-2">Perawatan dan pemeriksaan gigi oleh dokter gigi berpengalaman.</p>
-        <a href="#" class="inline-block mt-4 text-teal-700 font-medium">Selengkapnya →</a>
-      </div>
-
-      <div class="bg-white rounded-xl shadow p-6 text-center hover:shadow-lg hover:-translate-y-1 transition">
-        <div class="w-14 h-14 mx-auto flex items-center justify-center rounded-full bg-teal-100 text-2xl">👁️</div>
-        <h3 class="font-semibold text-lg mt-4">Pemeriksaan Mata</h3>
-        <p class="text-gray-600 mt-2">Pemeriksaan kesehatan mata dan konsultasi dengan dokter mata.</p>
-        <a href="#" class="inline-block mt-4 text-teal-700 font-medium">Selengkapnya →</a>
-      </div>
-
-    </div>
-  </div>
-</section>
-
- <section id="tentang" class="px-6 py-12 flex gap-6 items-center">
-    <img src="assets/images/tentang.svg" alt="Klinik Medika Pratama" class="w-48 rounded">
-    <div>
-      <h2 class="text-2xl font-semibold">Tentang Kami</h2>
-      <p>Tenaga medis profesional, fasilitas modern, dan rekam medis terintegrasi.</p>
     </div>
   </section>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-2 px-6 py-12">
-  <img src="assets/images/dokumentasi1.jpg" alt="Dokumentasi 1" class="rounded-lg w-full h-30 object-cover">
-  <img src="assets/images/dokumentasi2.jpg" alt="Dokumentasi 2" class="rounded-lg w-full h-30 object-cover">
-  <img src="assets/images/dokumentasi3.jpg" alt="Dokumentasi 3" class="rounded-lg w-full h-30 object-cover">
-</div>
+  <!-- 3. Strip Layanan -->
+ <section class="bg-teal py-3">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-2">
+      <div class="bg-white rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2">
+        <i class="bi bi-shield-check text-success fs-5"></i>
+        <i class="bi bi-award text-warning fs-5"></i>
+        <i class="bi bi-hospital text-primary fs-5"></i>
+        <i class="bi bi-heart-pulse text-danger fs-5"></i>
+      </div>
 
-<footer class="bg-teal-900 text-teal-50 px-6 py-12">
-  <div class="max-w-6xl mx-auto grid grid-cols-3 md:grid-cols-3 gap-6 text-sm">
-    <div><p class="font-semibold mb-2">Klinik Medika Pratama</p><p>Layanan kesehatan umum, gigi, dan Mata.</p></div>
-    <div><p class="font-semibold mb-2">Kontak</p><p>Jln. Merdeka No. 123</p><p>(021) 12345678</p></div>
-    <div><p class="font-semibold mb-2">Jam Operasional</p><p>Senin - Sabtu</p><p>08:30 - 20:00 WIB</p></div>
+      <!-- Tombol layanan dengan ikon -->
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-heart-pulse"></i> Poli Umum
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-emoji-smile"></i> Poli Gigi
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-eyedropper"></i> Laboratorium
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-clipboard2-pulse"></i> MCU
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-plus-square"></i> IGD
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-capsule"></i> Apotek
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-radioactive"></i> Radiologi
+      </div>
+      <div class="bg-white text-teal fw-semibold rounded-3 px-3 py-2 shadow-sm d-flex align-items-center gap-2 small">
+        <i class="bi bi-person-walking"></i> Fisioterapi
+      </div>
+    </div>
   </div>
-  <p class="text-center text-xs mt-8 border-t border-teal-700 pt-4">&copy; 2026 Klinik Medika Pratama</p>
-</footer>
+</section>
+
+  <!-- 4. Tentang Kami (Zig-Zag) -->
+  <section id="tentang" class="py-5">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-5">Tentang Kami</h2>
+      <div class="row align-items-center g-4 mb-5">
+        <div class="col-md-5">
+          <img src="assets/images/konsultasi.jpg" alt="Konsultasi" class="img-fluid rounded-4 shadow-sm w-100">
+        </div>
+        <div class="col-md-7">
+          <h4 class="fw-bold text-teal">Layanan Kesehatan Umum & Gigi</h4>
+          <p class="text-muted">Didukung tenaga medis profesional dan fasilitas modern untuk kenyamanan serta keamanan pasien setiap hari.</p>
+        </div>
+      </div>
+      <div class="row align-items-center g-4 flex-md-row-reverse">
+        <div class="col-md-5">
+          <img src="assets/images/labolatorium.jpg" alt="Laboratorium K3" class="img-fluid rounded-4 shadow-sm w-100">
+        </div>
+        <div class="col-md-7 text-md-end">
+          <h4 class="fw-bold text-teal">Pemeriksaan K3 Terstandarisasi</h4>
+          <p class="text-muted">Sistem rekam medis terintegrasi untuk memudahkan pemantauan kesehatan kerja perusahaan Anda.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Dokumentasi Kami (Grid) -->
+  <section id="dokumentasi" class="py-5 bg-white">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-4">Dokumentasi Kami</h2>
+      <div class="row g-3">
+        <div class="col-6 col-md-3"><img src="assets/images/dokumentasi1.jpg" class="img-fluid rounded-3 w-100 object-fit-cover" style="height: 180px;"></div>
+        <div class="col-6 col-md-3"><img src="assets/images/dokumentasi2.jpg" class="img-fluid rounded-3 w-100 object-fit-cover" style="height: 180px;"></div>
+        <div class="col-6 col-md-3"><img src="assets/images/dokumentasi3.jpg" class="img-fluid rounded-3 w-100 object-fit-cover" style="height: 180px;"></div>
+        <div class="col-6 col-md-3"><img src="assets/images/dokumentasi4.jpg" class="img-fluid rounded-3 w-100 object-fit-cover" style="height: 180px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Komunikasi dengan Kami (Blok Teal Kontras) -->
+  <section id="kontak" class="bg-teal text-white py-5">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-4">Komunikasi dengan Kami</h2>
+      <div class="row g-4 align-items-center">
+        <div class="col-md-6">
+          <p>Alamat: Jl. Margonda Raya No. 123, Beji, Depok.</p>
+          <p>Jam Operasional: Senin – Minggu, 24 Jam (IGD) | Poli Umum 08.00 – 21.00 WIB.</p>
+        </div>
+        <div class="col-md-6">
+          <form>
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6"><input type="email" class="form-control" placeholder="Email"></div>
+              <div class="col-sm-6"><input type="text" class="form-control" placeholder="Nama"></div>
+            </div>
+            <div class="mb-3">
+              <textarea class="form-control" rows="4" placeholder="Pesan Anda..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-amber w-100 fw-semibold">Kirim Pesan</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Footer -->
+  <footer class="py-3 text-center text-muted small bg-light">
+    © 2026 Klinik Pratama UFA Medika K3
+  </footer>
+
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

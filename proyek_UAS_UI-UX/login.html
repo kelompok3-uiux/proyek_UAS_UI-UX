@@ -1,32 +1,129 @@
 <!DOCTYPE html>
-<html lang="en">
-<head><meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0"><title>Tampilan Login</title></head>
-<script src="https://cdn.tailwindcss.com"></script>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Klinik Pratama UFA Medika K3</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
+</head>
+<body class="bg-offwhite">
 
-<body class="bg-slate-100 min-h-screen flex items-center justify-center">
-    <div id="loginForm" class="bg-white rounded-xl shadow-lg">
-         <form id="loginForm" class="bg-white w-full max-w-md rounded-xl shadow-lg p-8 text-center">
-        <img src="assets/images/logo.svg" alt="Logo Klinik" class="w-24 h-24 mx-auto mb-4 object-contain">
-        
-        <p class="text-sm text-gray-600 mb-6">Masukkan username dan password Anda untuk mengakses dashboard administrasi Klinik.</p>
+  <div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
 
-        <input type="text" id="username" placeholder="username" required class="w-full border-gray-300 rounded-lg px-4 py-2 mb-4 focus:outline-none focus:ring-2 focus:ring-teal-600">
+      <!-- Sisi Kiri: Visual Bento & Branding -->
+      <div class="col-lg-6 bg-teal text-white p-4 p-md-5 d-flex flex-column justify-content-center">
+        <div class="mb-4">
+          <img src="assets/images/interior.jpeg" alt="Resepsionis Klinik"
+               class="img-fluid rounded-4 shadow w-100 object-fit-cover" style="max-height: 300px;">
+        </div>
 
-        <input type="password" id="password" placeholder="password" required class="w-full border-gray-300 rounded-lg px-4 py-2 mb-6 focus:outline-none focus:ring-2 focus:ring-teal-600">
+        <div class="row g-3 align-items-stretch">
+          <div class="col-sm-4">
+            <div class="bg-amber text-dark rounded-4 p-3 h-100 d-flex flex-column justify-content-center text-center shadow-sm">
+              <i class="bi bi-shield-check fs-2 mb-1"></i>
+              <span class="fw-bold small">24/7 Siaga</span>
+            </div>
+          </div>
+          <div class="col-sm-8">
+            <div class="h-100 d-flex flex-column justify-content-center ps-sm-2">
+              <h3 class="fw-bold mb-1">Rekam Medis &amp; K3 Terpadu</h3>
+              <p class="small opacity-75 mb-0">
+                Sistem informasi manajemen klinik yang aman, cepat, dan terintegrasi untuk staf medis dan administrasi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
 
-        <button type="submit" class="w-full bg-teal-700 text-white rounded-lg px-2 hover:bg-teal-800">Submit</button>
-    </form>
+      <!-- Sisi Kanan: Form Login -->
+      <div class="col-lg-6 bg-white d-flex align-items-center justify-content-center p-4 p-md-5">
+        <div class="w-100 animate-fade" style="max-width: 400px;">
 
-     <script>
-    document.getElementById('loginForm').addEventListener('submit', function (e) {
-      e.preventDefault();
-      // Simulasi login (tanpa backend)
-      window.location.href = 'admin/dashboard.html';
+          <!-- Tombol Kembali ke Beranda -->
+          <div class="mb-4">
+            <a href="index.html" class="link-kembali d-inline-flex align-items-center small fw-medium">
+              <i class="bi bi-arrow-left me-2"></i> Kembali ke Beranda
+            </a>
+          </div>
+
+          <!-- Header & Logo yang Bisa Diklik -->
+          <div class="text-center mb-4">
+            <a href="index.html" class="d-inline-block" title="Kembali ke Beranda">
+              <img src="assets/images/logo.png" alt="Logo Medika K3" width="90" class="mb-2">
+            </a>
+            <h5 class="fw-bold text-teal mb-1">SISTEM INFORMASI MANAJEMEN KLINIK</h5>
+          </div>
+
+          <!-- Notifikasi Error -->
+          <div id="alertError" class="alert alert-danger py-2 small d-none" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i> Username atau password salah!
+          </div>
+
+          <form id="formLogin">
+            <div class="mb-3">
+              <label for="username" class="form-label small fw-semibold">Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" id="username" placeholder="Masukkan username" required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label small fw-semibold">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control" id="password" placeholder="Masukkan password" required>
+                <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                  <i class="bi bi-eye" id="eyeIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4 small">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="ingatSaya">
+                <label class="form-check-label text-muted" for="ingatSaya">Ingat saya</label>
+              </div>
+              <a href="#" class="text-teal text-decoration-none">Lupa password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold">
+              Masuk <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+          </form>
+
+           <p class="text-center text-muted small mt-4 mb-0">
+  Belum punya akun?
+  <a href="register.html" class="text-teal fw-semibold text-decoration-none">Daftar di sini</a>
+</p>
+
+          <p class="text-center text-muted small mt-3 mb-0">
+            Butuh bantuan? Hubungi IT Support Medika UFA K3
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Logika Show / Hide Password
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eyeIcon');
+
+    togglePassword.addEventListener('click', () => {
+      const isPassword = passwordInput.getAttribute('type') === 'password';
+      passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+      eyeIcon.classList.toggle('bi-eye', !isPassword);
+      eyeIcon.classList.toggle('bi-eye-slash', isPassword);
     });
   </script>
-    </div>
-   
+
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-</body>
-    

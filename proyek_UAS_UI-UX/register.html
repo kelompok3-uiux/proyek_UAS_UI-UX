@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar Akun - Klinik Pratama UFA Medika K3</title>
+  <link rel="stylesheet" href="assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/tema.css">
+</head>
+<body class="bg-offwhite">
+
+  <div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+
+     <!-- Sisi Kiri: Form Register -->
+<div class="col-lg-6 bg-white d-flex align-items-center justify-content-center p-4 p-md-5">
+  <div class="w-100" style="max-width: 420px;">
+
+    <!-- Tombol Kembali ke Beranda -->
+    <div class="mb-4">
+      <a href="index.html" class="link-kembali d-inline-flex align-items-center small fw-medium">
+        <i class="bi bi-arrow-left me-2"></i> Kembali ke Beranda
+      </a>
+    </div>
+<div class="text-center mb-4">
+  <a href="index.html" class="d-inline-block" title="Kembali ke Beranda">
+    <img src="assets/images/logo.png" alt="Logo Medika K3" width="80" class="mb-2">
+  </a>
+  <h5 class="fw-bold text-teal mb-1">Buat Akun Baru</h5>
+  <p class="text-center text-muted small mt-4 mb-0">Silakan isi data untuk Mendaftarkan akun administrasi Klinik</p>  
+</div>
+
+    <div id="alertRegister" class="alert py-2 small d-none" role="alert"></div>
+
+    <form id="formRegister">
+        <div class="mb-3">
+              <label for="nama" class="form-label small fw-semibold">Nama Lengkap</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                <input type="text" class="form-control" id="nama" placeholder="Masukkan nama lengkap..." required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="username" class="form-label small fw-semibold">Username</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                <input type="text" class="form-control" id="username" placeholder="Masukkan username..." required>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="password" class="form-label small fw-semibold">Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                <input type="password" class="form-control" id="password" placeholder="Masukkan password..." required>
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="password">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="konfirmasi" class="form-label small fw-semibold">Konfirmasi Password</label>
+              <div class="input-group">
+                <span class="input-group-text bg-light"><i class="bi bi-lock-fill"></i></span>
+                <input type="password" class="form-control" id="konfirmasi" placeholder="Ulangi password..." required>
+                <button class="btn btn-outline-secondary toggle-pw" type="button" data-target="konfirmasi">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold">
+              Daftar Sekarang <i class="bi bi-arrow-right ms-1"></i>
+            </button>
+    </form>
+
+    <p class="text-center text-muted small mt-4 mb-0">
+  Sudah punya akun?
+  <a href="login.html" class="text-teal fw-semibold text-decoration-none">Klik di sini</a>
+</p>
+    <p class="text-center text-muted small mt-3 mb-0">
+      Butuh bantuan? Hubungi IT Support Medika UFA K3
+    </p>
+
+  </div> 
+</div>
+
+<!-- Sisi Kanan: Panel Visual Teal -->
+<div class="col-lg-6 bg-teal text-white p-4 p-md-5 d-flex flex-column justify-content-center">
+        <div class="mb-4">
+          <img src="assets/images/diskusi.jpg" alt="Tim Dokter Klinik"
+               class="img-fluid rounded-4 shadow w-100 object-fit-cover" style="max-height: 320px;">
+        </div>
+
+        <div class="bg-white bg-opacity-10 rounded-4 p-4">
+          <h3 class="fw-bold mb-2">Bergabung dengan Sistem Terpadu K3</h3>
+          <p class="small opacity-75 mb-3">
+            Manajemen rekam medis, data pasien, dan kesehatan kerja dalam satu platform terintegrasi.
+          </p>
+          <span class="badge bg-amber text-dark px-3 py-2 rounded-pill fw-semibold">Akses Terintegrasi</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Logika Toggle Password -->
+  <script>
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('i');
+        const isPw = input.type === 'password';
+        input.type = isPw ? 'text' : 'password';
+        icon.classList.toggle('bi-eye', !isPw);
+        icon.classList.toggle('bi-eye-slash', isPw);
+      });
+    });
+  </script>
+
+  <!-- Logika Simpan Akun & Validasi -->
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -30,7 +30,6 @@
   --bs-btn-active-border-color: #e2e8f0;
 }
 
-/* Ukuran & font khusus Sidebar */
 .sidebar {
   width: 240px;
 }
@@ -54,4 +53,77 @@
   height: 50px;
   font-family: "Inria Serif", serif;
   font-size: 24px;
+}
+
+.bg-offwhite { background-color: #F9F7F3; }
+.bg-teal { background-color: #0D6E6E; }
+.bg-mint { background-color: #E0F2F1; }
+.bg-amber { background-color: #F59E0B; }
+
+.text-teal { color: #0D6E6E; }
+
+.btn-teal {
+  background-color: #0D6E6E;
+  color: #FFFFFF;
+  border: none;
+}
+.btn-teal:hover {
+  background-color: #095252;
+  color: #FFFFFF;
+}
+
+.btn-amber {
+  background-color: #F59E0B;
+  color: #1E293B;
+  border: none;
+}
+.btn-amber:hover {
+  background-color: #D97706;
+  color: #FFFFFF;
+}
+
+.btn-teal, .btn-amber {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+.btn-teal:hover, .btn-amber:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(13, 110, 110, 0.2);
+}
+
+.card, .rounded-4 {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.rounded-4:hover {
+  transform: translateY(-3px);
+}
+
+.form-control:focus {
+  border-color: #0D6E6E;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 110, 0.15);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade {
+  animation: fadeInUp 0.5s ease-out forwards;
+}
+
+.link-kembali {
+  color: #64748b; 
+  text-decoration: none;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.link-kembali:hover {
+  color: #0D6E6E;
+  transform: translateX(-3px); 
 }
