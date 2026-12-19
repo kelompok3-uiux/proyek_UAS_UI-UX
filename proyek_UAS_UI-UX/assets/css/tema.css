@@ -32,6 +32,7 @@
 
 .sidebar {
   width: 240px;
+  transition: width 0.25s;
 }
 
 .profil {
@@ -39,6 +40,7 @@
   height: 84px;
   border-radius: 0 0 8px 0;
   font-family: "Gentium Book Plus", serif;
+  transition: width 0.25s;
 }
 
 .menu-btn {
@@ -46,6 +48,7 @@
   height: 50px;
   font-family: "Inria Serif", serif;
   font-size: 24px;
+  transition: width 0.25s;
 }
 
 .btn-logout {
@@ -53,6 +56,36 @@
   height: 50px;
   font-family: "Inria Serif", serif;
   font-size: 24px;
+  transition: width 0.25s;
+}
+
+/* Mode sidebar tertutup (hanya tampil ikon) */
+.sidebar.tutup {
+  width: 76px;
+}
+
+.sidebar.tutup .profil {
+  width: 64px;
+  justify-content: center;
+}
+
+.sidebar.tutup .menu-btn {
+  width: 64px;
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.sidebar.tutup .btn-logout {
+  width: 52px;
+  margin-left: 10px !important;
+  justify-content: center !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.sidebar.tutup .teks-sidebar {
+  display: none;
 }
 
 .bg-offwhite { background-color: #F9F7F3; }
@@ -126,4 +159,13 @@
 .link-kembali:hover {
   color: #0D6E6E;
   transform: translateX(-3px); 
+}
+
+
+.card-luar {
+  background-color: rgba(255, 255, 255, 0.5);
+}
+
+.font-judul {
+  font-family: "Inria Serif", serif;
 }

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Dokter</title>
+  <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="../assets/css/tema.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inria+Serif&display=swap" rel="stylesheet">
+</head>
+<body class="bg-mint min-vh-100 p-3 p-md-4">
+
+  <div class="card-luar rounded-3 p-3">
+    <div class="bg-white border rounded-3 shadow-sm p-4">
+
+      <!-- Judul & tombol tambah -->
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h2 class="font-judul m-0">Data Dokter</h2>
+        <div class="d-flex gap-2">
+          <input type="text" id="cari" class="form-control" placeholder="Cari dokter...">
+          <button class="btn btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#modalDokter" onclick="bukaTambah()">
+            <i class="bi bi-plus-lg"></i> Tambah Dokter
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabel Data Dokter -->
+      <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle text-center mb-0">
+          <thead class="table-secondary">
+            <tr>
+              <th style="width: 110px;">Aksi</th>
+              <th>ID Dokter</th>
+              <th>Nama Lengkap</th>
+              <th>Status</th>
+              <th>No. HP</th>
+              <th>Jadwal Praktik</th>
+            </tr>
+          </thead>
+          <tbody id="tabelDokter"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Dokter -->
+  <div class="modal fade" id="modalDokter" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="formDokter">
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title font-judul" id="judulModal">Tambah Dokter</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="editIndex">
+
+            <div class="mb-3">
+              <label class="form-label">ID Dokter</label>
+              <input type="text" id="idDokter" class="form-control" placeholder="Contoh: DR-006" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Nama Lengkap</label>
+              <input type="text" id="nama" class="form-control" placeholder="Contoh: dr. Budi Santoso" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Status</label>
+              <select id="status" class="form-select">
+                <option value="Aktif">Aktif</option>
+                <option value="Cuti">Cuti</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">No. HP</label>
+              <input type="text" id="hp" class="form-control" placeholder="Contoh: 0812-3456-7890" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Jadwal Praktik</label>
+              <input type="text" id="jadwal" class="form-control" placeholder="Contoh: Senin - Rabu" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Data awal sesuai desain Figma
+    const dataAwal = [
+      { id: 'DR-001', nama: 'dr. Tirta Mandira H.', status: 'Aktif', hp: '0812-3456-7890', jadwal: 'Senin - Rabu' },
+      { id: 'DR-002', nama: 'drg. Lestari Putri', status: 'Aktif', hp: '0857-8910-1112', jadwal: 'Selasa - Kamis' },
+      { id: 'DR-003', nama: 'dr. Hendra Kusuma, M.KK', status: 'Cuti', hp: '0813-5566-7788', jadwal: "Senin - Jum'at" },
+      { id: 'DR-004', nama: 'dr. Ahmad Fauzi', status: 'Aktif', hp: '0878-1122-3344', jadwal: 'Kamis - Sabtu' },
+      { id: 'DR-005', nama: 'dr. Nadia Safitri', status: 'Cuti', hp: '0821-4455-6677', jadwal: 'Senin - Sabtu' }
+    ];
+
+    let daftarDokter = JSON.parse(localStorage.getItem('data_dokter')) || dataAwal;
+    const modal = new bootstrap.Modal(document.getElementById('modalDokter'));
+
+    function simpanLocal() {
+      localStorage.setItem('data_dokter', JSON.stringify(daftarDokter));
+    }
+
+    function tampilkanTabel() {
+      const keyword = document.getElementById('cari').value.toLowerCase();
+      const tbody = document.getElementById('tabelDokter');
+      tbody.innerHTML = '';
+
+      daftarDokter.forEach((d, i) => {
+        const cocok = d.id.toLowerCase().includes(keyword) || d.nama.toLowerCase().includes(keyword);
+        if (!cocok) return;
+
+        const badge = d.status === 'Aktif' ? 'bg-primary' : 'bg-warning text-dark';
+        tbody.innerHTML += `
+          <tr>
+            <td>
+              <button class="btn btn-sm btn-outline-primary me-1" onclick="bukaEdit(${i})">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="hapusDokter(${i})">Del</button>
+            </td>
+            <td>${d.id}</td>
+            <td class="text-start">${d.nama}</td>
+            <td><span class="badge ${badge}">${d.status}</span></td>
+            <td>${d.hp}</td>
+            <td>${d.jadwal}</td>
+          </tr>
+        `;
+      });
+
+      if (!tbody.innerHTML) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-muted py-3">Data dokter tidak ditemukan.</td></tr>';
+      }
+    }
+
+    function bukaTambah() {
+      document.getElementById('judulModal').textContent = 'Tambah Dokter';
+      document.getElementById('formDokter').reset();
+      document.getElementById('editIndex').value = '';
+    }
+
+    function bukaEdit(i) {
+      const d = daftarDokter[i];
+      document.getElementById('judulModal').textContent = 'Edit Dokter';
+      document.getElementById('editIndex').value = i;
+      document.getElementById('idDokter').value = d.id;
+      document.getElementById('nama').value = d.nama;
+      document.getElementById('status').value = d.status;
+      document.getElementById('hp').value = d.hp;
+      document.getElementById('jadwal').value = d.jadwal;
+      modal.show();
+    }
+
+    function hapusDokter(i) {
+      if (confirm('Hapus data ' + daftarDokter[i].nama + '?')) {
+        daftarDokter.splice(i, 1);
+        simpanLocal();
+        tampilkanTabel();
+      }
+    }
+
+    document.getElementById('formDokter').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const dokterBaru = {
+        id: document.getElementById('idDokter').value.trim(),
+        nama: document.getElementById('nama').value.trim(),
+        status: document.getElementById('status').value,
+        hp: document.getElementById('hp').value.trim(),
+        jadwal: document.getElementById('jadwal').value.trim()
+      };
+
+      const index = document.getElementById('editIndex').value;
+      if (index === '') daftarDokter.push(dokterBaru);
+      else daftarDokter[index] = dokterBaru;
+
+      simpanLocal();
+      tampilkanTabel();
+      modal.hide();
+    });
+
+    document.getElementById('cari').addEventListener('input', tampilkanTabel);
+    tampilkanTabel();
+  </script>
+</body>
+</html>

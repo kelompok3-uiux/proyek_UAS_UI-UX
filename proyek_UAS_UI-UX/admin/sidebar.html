@@ -9,47 +9,52 @@
   <link rel="stylesheet" href="../assets/css/tema.css">
   <link href="https://fonts.googleapis.com/css2?family=Gentium+Book+Plus&family=Inria+Serif&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="overflow-x-hidden">
 
-  <aside class="sidebar bg-light border border-2 d-flex flex-column min-vh-100 pb-3">
+  <aside id="sidebar" class="sidebar bg-light border border-2 d-flex flex-column min-vh-100 pb-3">
     <!-- Profil -->
     <div class="profil bg-primary d-flex align-items-center gap-2 text-white shadow-sm px-2">
       <i class="bi bi-person-circle fs-1 text-light"></i>
-      <div class="lh-sm">
+      <div class="lh-sm teks-sidebar">
         <div class="fs-5">Oran Sana. Dc</div>
         <small class="d-block">Administrator</small>
         <small class="d-block">ID 48291753</small>
       </div>
     </div>
 
+    <!-- Tombol buka / tutup sidebar -->
+    <button id="btnToggle" type="button" class="btn btn-sm btn-outline-secondary align-self-end mt-2 me-2" title="Buka / Tutup Sidebar">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+
     <!-- Menu -->
-    <nav class="d-flex flex-column mt-5">
-      <a href="main.html" target="showframe" class="btn btn-primary menu-btn active d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
-        <span>Dashboard</span>
+    <nav class="d-flex flex-column mt-4">
+      <a href="main.html" target="showframe" title="Dashboard" class="btn btn-primary menu-btn active d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+        <span class="teks-sidebar">Dashboard</span>
         <i class="bi bi-grid text-dark fs-4"></i>
       </a>
 
       <div class="d-flex flex-column gap-4 mt-5">
-        <a href="pasien.html" target="showframe" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
-          <span>Data Pasien</span>
+        <a href="pasien.html" target="showframe" title="Data Pasien" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+          <span class="teks-sidebar">Data Pasien</span>
           <i class="bi bi-journal-medical text-dark fs-4"></i>
         </a>
 
-        <a href="dokter.html" target="showframe" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
-          <span>Data Dokter</span>
+        <a href="dokter.html" target="showframe" title="Data Dokter" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+          <span class="teks-sidebar">Data Dokter</span>
           <i class="bi bi-bag-plus text-dark fs-4"></i>
         </a>
 
-        <a href="rekam-medis.html" target="showframe" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
-          <span>Rekam Medis</span>
+        <a href="rekam-medis.html" target="showframe" title="Rekam Medis" class="btn btn-primary menu-btn d-flex align-items-center justify-content-between rounded-0 rounded-end shadow-sm px-3">
+          <span class="teks-sidebar">Rekam Medis</span>
           <i class="bi bi-journal-text text-dark fs-4"></i>
         </a>
       </div>
     </nav>
 
     <!-- Logout -->
-    <a href="../login.html" target="_top" class="btn btn-danger btn-logout border border-2 d-flex align-items-center justify-content-between rounded shadow-sm mt-auto ms-3 px-4">
-      <span>LogOut</span>
+    <a href="../login.html" target="_top" title="LogOut" class="btn btn-danger btn-logout border border-2 d-flex align-items-center justify-content-between rounded shadow-sm mt-auto ms-3 px-4">
+      <span class="teks-sidebar">LogOut</span>
       <i class="bi bi-box-arrow-right text-dark fs-4"></i>
     </a>
   </aside>
@@ -62,6 +67,19 @@
         menu.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
       });
+    });
+
+    // Buka / tutup sidebar (sekaligus ubah lebar iframe di dashboard.html)
+    const sidebar = document.getElementById('sidebar');
+    const btnToggle = document.getElementById('btnToggle');
+    const ikonToggle = btnToggle.querySelector('i');
+
+    btnToggle.addEventListener('click', () => {
+      const tutup = sidebar.classList.toggle('tutup');
+      ikonToggle.className = tutup ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
+      if (window.frameElement) {
+        window.frameElement.style.width = tutup ? '76px' : '240px';
+      }
     });
   </script>
 </body>
