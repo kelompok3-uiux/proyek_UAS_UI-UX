@@ -1,315 +1,497 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rekam Medis</title>
-<style>
-  :root {
-    --ink: #17302e;
-    --muted: #5f7573;
-    --paper: #f3f7f6;
-    --card: #ffffff;
-    --line: #d5e2e0;
-    --teal: #0f766e;
-    --teal-dark: #0b5a54;
-    --danger: #b4443a;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    background: var(--paper);
-    color: var(--ink);
-    line-height: 1.5;
-  }
-  header {
-    background: var(--ink);
-    color: #fff;
-    padding: 20px 24px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  header h1 { margin: 0; font-size: 1.4rem; }
-  header p { margin: 2px 0 0; color: #a9c4c1; font-size: .9rem; }
-  header a { color: #fff; font-size: .9rem; }
-  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-  section {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 24px;
-  }
-  h2 { margin: 0 0 16px; font-size: 1.1rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
-  .full { grid-column: 1 / -1; }
-  label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: 4px; }
-  input, select, textarea {
-    width: 100%;
-    padding: 9px 10px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    font: inherit;
-    background: #fff;
-    color: inherit;
-  }
-  textarea { min-height: 70px; resize: vertical; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline: 2px solid var(--teal);
-    outline-offset: 1px;
-  }
-  .actions { display: flex; gap: 10px; margin-top: 16px; }
-  button {
-    font: inherit;
-    padding: 9px 16px;
-    border-radius: 6px;
-    border: 1px solid var(--teal);
-    background: var(--teal);
-    color: #fff;
-    cursor: pointer;
-  }
-  button:hover { background: var(--teal-dark); }
-  button.ghost { background: #fff; color: var(--teal); }
-  button.ghost:hover { background: var(--paper); }
-  button.small { padding: 4px 10px; font-size: .85rem; }
-  button.danger { background: #fff; color: var(--danger); border-color: var(--danger); }
-  button.danger:hover { background: #fbeceb; }
-  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .toolbar h2 { margin: 0; }
-  .toolbar input { max-width: 280px; }
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; min-width: 760px; }
-  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: .92rem; }
-  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
-  td.rm { font-weight: 700; color: var(--teal-dark); white-space: nowrap; }
-  td.btns { white-space: nowrap; }
-  td.btns button + button { margin-left: 6px; }
-  .empty { text-align: center; color: var(--muted); padding: 28px 8px; }
-  #toast {
-    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 6px;
-    opacity: 0; pointer-events: none; transition: opacity .2s;
-  }
-  #toast.show { opacity: 1; }
-  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekam Medis - Klinik Pratama UFA Medika K3</title>
+
+  <!-- Bootstrap & Bootstrap Icons (lokal) - sesuaikan path dengan struktur folder proyek -->
+  <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.css">
+  <!-- Font (opsional, akan fallback ke font sistem jika offline) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+  <style>
+    :root {
+      --teal: #0f766e;
+      --teal-dark: #0b5d57;
+      --teal-deep: #064e48;
+      --teal-light: #14b8a6;
+      --mint: #ccfbef;
+      --mint-soft: #ecfdf8;
+      --ink: #0f2a28;
+      --muted: #5b7370;
+      --line: #d5ebe6;
+      --shadow: 0 8px 24px rgba(15, 118, 110, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 400px at 100% 0%, #b6f5e6 0%, transparent 60%),
+        linear-gradient(180deg, #d9fbf1 0%, #e9fcf7 100%);
+      background-attachment: fixed;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 40;
+      background: linear-gradient(180deg, var(--teal) 0%, var(--teal-deep) 100%);
+      color: #fff; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 4px 0 24px rgba(6, 78, 72, .25); transition: transform .3s ease;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px; padding: 10px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.15); margin-bottom: 14px;
+    }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px; background: #fff; color: var(--teal);
+      display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    .brand-text { font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .brand-text small { display: block; font-weight: 500; opacity: .75; font-size: 11px; }
+    .menu-label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; padding: 6px 12px; }
+    .menu-btn {
+      display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.88);
+      text-decoration: none; padding: 11px 14px; border-radius: 12px;
+      font-size: 14px; font-weight: 500; transition: all .2s ease; position: relative;
+    }
+    .menu-btn i { font-size: 18px; }
+    .menu-btn:hover { background: rgba(255,255,255,.12); color: #fff; transform: translateX(3px); }
+    .menu-btn.active {
+      background: #fff; color: var(--teal-dark); font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0,0,0,.18);
+    }
+    .sidebar-bottom { margin-top: auto; display: flex; flex-direction: column; gap: 6px;
+      border-top: 1px solid rgba(255,255,255,.15); padding-top: 14px; }
+    .btn-logout { background: #fecaca; color: #7f1d1d; font-weight: 600; }
+    .btn-logout:hover { background: #fca5a5; color: #7f1d1d; }
+
+    /* ================= KONTEN ================= */
+    .content { margin-left: 250px; padding: 24px 28px 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .hamburger { display: none; border: 0; background: var(--teal); color: #fff; width: 42px; height: 42px;
+      border-radius: 12px; font-size: 22px; cursor: pointer; }
+    .page-title h1 { font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -.02em; }
+    .page-title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .user-chip { display: flex; align-items: center; gap: 10px; background: #fff; padding: 6px 14px 6px 6px;
+      border-radius: 999px; box-shadow: var(--shadow); font-size: 13px; font-weight: 600; }
+    .user-chip .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--teal-light), var(--teal));
+      color: #fff; display: grid; place-items: center; font-size: 15px; }
+
+    /* ---- Kartu statistik ---- */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stat {
+      background: #fff; border-radius: 18px; padding: 18px; display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; border: 1px solid #e6f6f2;
+    }
+    .stat:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15,118,110,.18); }
+    .stat .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: #fff; }
+    .ic.c1 { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .ic.c2 { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+    .ic.c3 { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+    .ic.c4 { background: linear-gradient(135deg, #fbbf24, #d97706); }
+    .stat .num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+    /* ---- Kartu tabel ---- */
+    .card-table { background: #fff; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid #e6f6f2; overflow: hidden; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { font-size: 17px; margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-head h2 i { color: var(--teal); }
+    .tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .search { position: relative; }
+    .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search input, .tools select {
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 14px 9px 36px; font-size: 14px;
+      background: var(--mint-soft); outline: none; transition: .2s; min-width: 220px; font-family: inherit;
+    }
+    .tools select { padding-left: 14px; min-width: 160px; }
+    .search input:focus, .tools select:focus { border-color: var(--teal-light); background: #fff; box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal-light), var(--teal)); color: #fff; border: 0; border-radius: 12px;
+      padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 6px 14px rgba(15,118,110,.3); transition: .2s; font-family: inherit;
+    }
+    .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15,118,110,.4); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px; }
+    thead th {
+      background: var(--mint-soft); color: var(--teal-dark); text-align: left; padding: 14px 16px;
+      font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; white-space: nowrap;
+    }
+    tbody td { padding: 14px 16px; border-top: 1px solid #edf6f4; vertical-align: middle; }
+    tbody tr { transition: background .15s; animation: rowIn .35s ease both; }
+    tbody tr:hover { background: #f3fcf9; }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .center { text-align: center; }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--mint); color: var(--teal-dark);
+      font-weight: 700; font-size: 12px; }
+    .pill.alt { background: #e0f2fe; color: #075985; }
+    .person { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .person .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .diag { color: #374e4b; max-width: 260px; }
+    .date { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+    .aksi { display: flex; gap: 6px; justify-content: center; }
+    .btn-icon { border: 0; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px; transition: .2s; }
+    .btn-edit { background: #e0f2fe; color: #0369a1; }
+    .btn-edit:hover { background: #0284c7; color: #fff; transform: translateY(-2px); }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
+    .btn-del:hover { background: #dc2626; color: #fff; transform: translateY(-2px); }
+
+    .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .empty i { font-size: 52px; color: #9ddfd2; display: block; margin-bottom: 8px; }
+    .table-foot { padding: 14px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; background: var(--mint-soft); }
+
+    /* ================= MODAL ================= */
+    .overlay { position: fixed; inset: 0; background: rgba(6,40,37,.55); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .overlay.show { display: flex; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: none; } }
+    .modal-box { background: #fff; border-radius: 22px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 30px 60px rgba(0,0,0,.3); animation: pop .3s ease; }
+    .modal-head { background: linear-gradient(135deg, var(--teal-light), var(--teal-dark)); color: #fff; padding: 20px 24px;
+      display: flex; align-items: center; gap: 12px; }
+    .modal-head i { font-size: 26px; }
+    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
+    .modal-body { padding: 22px 24px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+    .field input, .field textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px;
+      background: var(--mint-soft); outline: none; transition: .2s; font-family: inherit; resize: vertical;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--teal-light); background: #fff; box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+    .field.err input, .field.err textarea { border-color: #ef4444; background: #fef2f2; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 22px; }
+    .btn-gray { background: #eef2f1; color: #3f5552; border: 0; border-radius: 12px; padding: 10px 18px; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .btn-gray:hover { background: #dfe7e5; }
+    .btn-red { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; border: 0; border-radius: 12px; padding: 10px 18px; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .confirm { max-width: 400px; text-align: center; padding: 30px 26px 8px; }
+    .confirm .big { width: 70px; height: 70px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: grid; place-items: center; font-size: 34px; margin: 0 auto 14px; }
+    .confirm h3 { margin: 0 0 6px; font-size: 19px; }
+    .confirm p { color: var(--muted); font-size: 14px; margin: 0; }
+    .confirm .modal-actions { justify-content: center; }
+
+    /* ================= TOAST ================= */
+    .toasts { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+    .toast-item { background: #fff; border-left: 5px solid var(--teal-light); border-radius: 12px; padding: 12px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.18); display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;
+      animation: slide .35s ease; }
+    .toast-item.del { border-color: #ef4444; }
+    .toast-item i { font-size: 20px; color: var(--teal); }
+    .toast-item.del i { color: #ef4444; }
+    @keyframes slide { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+
+    /* ================= RESPONSIF ================= */
+    .backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30; }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: none; }
+      .backdrop.show { display: block; }
+      .content { margin-left: 0; padding: 18px 14px 40px; }
+      .hamburger { display: block; }
+      .user-chip span { display: none; }
+      .user-chip { padding: 6px; }
+      .modal-body { grid-template-columns: 1fr; }
+      .search input { min-width: 0; width: 100%; }
+      .search { flex: 1; }
+    }
+  </style>
 </head>
 <body>
 
-<header>
-  <div>
-    <h1>Rekam Medis</h1>
-    <p>Catatan kunjungan dan pemeriksaan pasien</p>
+  <!-- ================= SIDEBAR (samakan dengan komponen buatan Aufa) ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo"><i class="bi bi-hospital-fill"></i></div>
+      <div class="brand-text">Klinik Pratama<br>UFA Medika K3<small>Panel Admin</small></div>
+    </div>
+    <div class="menu-label">Menu Utama</div>
+    <a href="dashboard.html" class="menu-btn"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+    <a href="pasien.html" class="menu-btn"><i class="bi bi-people-fill"></i> Data Pasien</a>
+    <a href="dokter.html" class="menu-btn"><i class="bi bi-person-vcard-fill"></i> Data Dokter</a>
+    <a href="rekam-medis.html" class="menu-btn active"><i class="bi bi-journal-medical"></i> Rekam Medis</a>
+    <div class="sidebar-bottom">
+      <a href="../index.html#tentang" class="menu-btn"><i class="bi bi-info-circle-fill"></i> About Us</a>
+      <a href="#" class="menu-btn btn-logout" id="btnLogout"><i class="bi bi-box-arrow-right"></i> Logout</a>
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ================= KONTEN ================= -->
+  <main class="content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" id="hamburger" aria-label="Menu"><i class="bi bi-list"></i></button>
+        <div class="page-title">
+          <h1>Rekam Medis</h1>
+          <p>Kelola pencatatan riwayat pemeriksaan pasien</p>
+        </div>
+      </div>
+      <div class="user-chip"><div class="av"><i class="bi bi-person-fill"></i></div><span>Administrator</span></div>
+    </div>
+
+    <!-- Statistik -->
+    <section class="stats">
+      <div class="stat"><div class="ic c1"><i class="bi bi-journal-medical"></i></div><div><div class="num" id="sTotal">0</div><div class="lbl">Total Rekam Medis</div></div></div>
+      <div class="stat"><div class="ic c2"><i class="bi bi-calendar-check"></i></div><div><div class="num" id="sBulan">0</div><div class="lbl">Kunjungan Bulan Ini</div></div></div>
+      <div class="stat"><div class="ic c3"><i class="bi bi-people"></i></div><div><div class="num" id="sPasien">0</div><div class="lbl">Pasien Tercatat</div></div></div>
+      <div class="stat"><div class="ic c4"><i class="bi bi-person-badge"></i></div><div><div class="num" id="sDokter">0</div><div class="lbl">Dokter Terlibat</div></div></div>
+    </section>
+
+    <!-- Tabel -->
+    <section class="card-table">
+      <div class="card-head">
+        <h2><i class="bi bi-table"></i> Daftar Rekam Medis</h2>
+        <div class="tools">
+          <div class="search"><i class="bi bi-search"></i><input type="text" id="cari" placeholder="Cari nama, diagnosa, ID..."></div>
+          <select id="filterDokter"><option value="">Semua Dokter</option></select>
+          <button class="btn-teal" id="btnTambah"><i class="bi bi-plus-circle-fill"></i> Tambah Data</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center" style="width:60px">No</th>
+              <th>ID Rekam</th>
+              <th>Pasien</th>
+              <th>Dokter</th>
+              <th>Diagnosa</th>
+              <th>Tanggal</th>
+              <th class="center" style="width:110px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot" id="tableFoot"></div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL TAMBAH / EDIT ================= -->
+  <div class="overlay" id="overlay">
+    <div class="modal-box">
+      <div class="modal-head"><i class="bi bi-file-earmark-medical-fill"></i><h3 id="modalTitle">Tambah Rekam Medis</h3></div>
+      <input type="hidden" id="fId">
+      <div class="modal-body">
+        <div class="field" id="g-fIdPasien"><label for="fIdPasien">ID Pasien</label><input type="text" id="fIdPasien" placeholder="contoh: P-001"></div>
+        <div class="field" id="g-fTanggal"><label for="fTanggal">Tanggal Kunjungan</label><input type="date" id="fTanggal"></div>
+        <div class="field full" id="g-fNama"><label for="fNama">Nama Pasien</label><input type="text" id="fNama" placeholder="Nama lengkap pasien"></div>
+        <div class="field full" id="g-fDokter"><label for="fDokter">Dokter Pemeriksa</label><input type="text" id="fDokter" placeholder="contoh: dr. Andi Wijaya"></div>
+        <div class="field full" id="g-fDiagnosa"><label for="fDiagnosa">Diagnosa / Keluhan</label><textarea id="fDiagnosa" rows="3" placeholder="Tuliskan diagnosa atau keluhan pasien"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-gray" id="btnBatal">Batal</button>
+        <button class="btn-teal" id="btnSimpan"><i class="bi bi-check2-circle"></i> Simpan</button>
+      </div>
+    </div>
   </div>
-  <a href="dashboard.html">Kembali ke dashboard</a>
-</header>
 
-<main>
-  <section>
-    <h2 id="formTitle">Tambah rekam medis</h2>
-    <form id="form" onsubmit="return false">
-      <div class="grid">
-        <div>
-          <label for="noRm">No. rekam medis</label>
-          <input id="noRm" readonly>
-        </div>
-        <div>
-          <label for="tanggal">Tanggal kunjungan</label>
-          <input id="tanggal" type="date" required>
-        </div>
-        <div>
-          <label for="nama">Nama pasien</label>
-          <input id="nama" required>
-        </div>
-        <div>
-          <label for="umur">Umur (tahun)</label>
-          <input id="umur" type="number" min="0" max="150" required>
-        </div>
-        <div>
-          <label for="jk">Jenis kelamin</label>
-          <select id="jk" required>
-            <option value="">Pilih</option>
-            <option>Laki-laki</option>
-            <option>Perempuan</option>
-          </select>
-        </div>
-        <div>
-          <label for="dokter">Dokter pemeriksa</label>
-          <input id="dokter" required>
-        </div>
-        <div class="full">
-          <label for="keluhan">Keluhan</label>
-          <textarea id="keluhan" required></textarea>
-        </div>
-        <div>
-          <label for="diagnosa">Diagnosa</label>
-          <textarea id="diagnosa" required></textarea>
-        </div>
-        <div>
-          <label for="terapi">Tindakan / obat</label>
-          <textarea id="terapi" required></textarea>
-        </div>
+  <!-- ================= MODAL HAPUS ================= -->
+  <div class="overlay" id="overlayHapus">
+    <div class="modal-box confirm">
+      <div class="big"><i class="bi bi-trash3-fill"></i></div>
+      <h3>Hapus Rekam Medis?</h3>
+      <p id="hapusInfo">Data yang dihapus tidak dapat dikembalikan.</p>
+      <div class="modal-actions">
+        <button class="btn-gray" id="btnBatalHapus">Batal</button>
+        <button class="btn-red" id="btnYaHapus">Ya, Hapus</button>
       </div>
-      <div class="actions">
-        <button type="submit" id="btnSimpan">Simpan rekam medis</button>
-        <button type="button" class="ghost" id="btnBatal" hidden>Batal ubah</button>
-      </div>
-    </form>
-  </section>
-
-  <section>
-    <div class="toolbar">
-      <h2>Daftar rekam medis (<span id="jumlah">0</span>)</h2>
-      <input id="cari" type="search" placeholder="Cari nama, No. RM, atau diagnosa" aria-label="Cari rekam medis">
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>No. RM</th><th>Tanggal</th><th>Pasien</th><th>Keluhan</th>
-            <th>Diagnosa</th><th>Tindakan / obat</th><th>Dokter</th><th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="isi"></tbody>
-      </table>
-    </div>
-  </section>
-</main>
+  </div>
 
-<div id="toast" role="status"></div>
+  <div class="toasts" id="toasts"></div>
 
-<script>
-  const KEY = "rekamMedis";
-  const $ = (id) => document.getElementById(id);
-  let data = [];
-  let editId = null;
+  <script>
+    const KEY = "rekamMedis";
+    const $ = (id) => document.getElementById(id);
+    let hapusId = null;
 
-  function muat() {
-    try { data = JSON.parse(localStorage.getItem(KEY)) || []; }
-    catch (e) { data = []; }
-  }
-  function simpan() {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  }
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
-  function noRmBaru() {
-    const maks = data.reduce((m, d) => Math.max(m, parseInt(d.noRm.replace("RM-", ""), 10) || 0), 0);
-    return "RM-" + String(maks + 1).padStart(4, "0");
-  }
-  function tanggalIndo(iso) {
-    const [y, m, d] = iso.split("-");
-    return `${d}/${m}/${y}`;
-  }
-  function toast(teks) {
-    const t = $("toast");
-    t.textContent = teks;
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2000);
-  }
+    // Proteksi halaman admin (sesuaikan key dengan login.html buatan Arkan)
+    // if (!localStorage.getItem("loggedInUser")) location.href = "../login.html";
 
-  function reset() {
-    editId = null;
-    $("form").reset();
-    $("noRm").value = noRmBaru();
-    $("tanggal").value = new Date().toISOString().slice(0, 10);
-    $("formTitle").textContent = "Tambah rekam medis";
-    $("btnSimpan").textContent = "Simpan rekam medis";
-    $("btnBatal").hidden = true;
-  }
-
-  function tampil() {
-    const q = $("cari").value.trim().toLowerCase();
-    const hasil = data.filter((d) =>
-      [d.noRm, d.nama, d.diagnosa].some((v) => v.toLowerCase().includes(q)));
-    $("jumlah").textContent = hasil.length;
-    if (!hasil.length) {
-      $("isi").innerHTML = `<tr><td class="empty" colspan="8">${
-        data.length ? "Tidak ada data yang cocok dengan pencarian." : "Belum ada rekam medis. Isi formulir di atas untuk menambahkan."
-      }</td></tr>`;
-      return;
-    }
-    $("isi").innerHTML = hasil
-      .slice()
-      .sort((a, b) => b.tanggal.localeCompare(a.tanggal) || b.noRm.localeCompare(a.noRm))
-      .map((d) => `
-        <tr>
-          <td class="rm">${esc(d.noRm)}</td>
-          <td>${tanggalIndo(d.tanggal)}</td>
-          <td>${esc(d.nama)}<br><small>${esc(d.jk)}, ${esc(d.umur)} th</small></td>
-          <td>${esc(d.keluhan)}</td>
-          <td>${esc(d.diagnosa)}</td>
-          <td>${esc(d.terapi)}</td>
-          <td>${esc(d.dokter)}</td>
-          <td class="btns">
-            <button class="small ghost" data-aksi="ubah" data-id="${esc(d.id)}">Ubah</button>
-            <button class="small danger" data-aksi="hapus" data-id="${esc(d.id)}">Hapus</button>
-          </td>
-        </tr>`).join("");
-  }
-
-  $("form").addEventListener("submit", () => {
-    if (!$("form").reportValidity()) return;
-    const rekam = {
-      id: editId || String(Date.now()),
-      noRm: $("noRm").value,
-      tanggal: $("tanggal").value,
-      nama: $("nama").value.trim(),
-      umur: $("umur").value,
-      jk: $("jk").value,
-      dokter: $("dokter").value.trim(),
-      keluhan: $("keluhan").value.trim(),
-      diagnosa: $("diagnosa").value.trim(),
-      terapi: $("terapi").value.trim()
-    };
-    if (editId) {
-      data = data.map((d) => (d.id === editId ? rekam : d));
-      toast("Rekam medis diperbarui");
-    } else {
-      data.push(rekam);
-      toast("Rekam medis disimpan");
-    }
-    simpan();
-    reset();
-    tampil();
-  });
-
-  $("btnBatal").addEventListener("click", reset);
-  $("cari").addEventListener("input", tampil);
-
-  $("isi").addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-aksi]");
-    if (!btn) return;
-    const rekam = data.find((d) => d.id === btn.dataset.id);
-    if (!rekam) return;
-    if (btn.dataset.aksi === "hapus") {
-      if (confirm(`Hapus rekam medis ${rekam.noRm} (${rekam.nama})?`)) {
-        data = data.filter((d) => d.id !== rekam.id);
-        simpan();
-        if (editId === rekam.id) reset();
-        tampil();
-        toast("Rekam medis dihapus");
+    /* ---------- Data ---------- */
+    function getData() {
+      let data = JSON.parse(localStorage.getItem(KEY));
+      if (!data) {
+        data = [
+          { id: "RM-001", idPasien: "P-001", nama: "Budi Santoso", dokter: "dr. Andi Wijaya", diagnosa: "Demam dan flu", tanggal: "2026-12-01" },
+          { id: "RM-002", idPasien: "P-002", nama: "Siti Aminah", dokter: "dr. Rina Putri", diagnosa: "Hipertensi ringan", tanggal: "2026-12-03" },
+          { id: "RM-003", idPasien: "P-003", nama: "Agus Pratama", dokter: "dr. Andi Wijaya", diagnosa: "Gastritis", tanggal: "2026-12-10" }
+        ];
+        localStorage.setItem(KEY, JSON.stringify(data));
       }
-    } else {
-      editId = rekam.id;
-      ["noRm", "tanggal", "nama", "umur", "jk", "dokter", "keluhan", "diagnosa", "terapi"]
-        .forEach((f) => ($(f).value = rekam[f]));
-      $("formTitle").textContent = "Ubah rekam medis " + rekam.noRm;
-      $("btnSimpan").textContent = "Simpan perubahan";
-      $("btnBatal").hidden = false;
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      return data;
     }
-  });
+    const saveData = (d) => localStorage.setItem(KEY, JSON.stringify(d));
 
-  muat();
-  reset();
-  tampil();
-</script>
+    /* ---------- Helper ---------- */
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtTanggal = (t) => {
+      if (!t) return "-";
+      const [y, m, d] = t.split("-");
+      const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      return `${parseInt(d)} ${bulan[parseInt(m) - 1]} ${y}`;
+    };
+    const warna = ["#14b8a6", "#0284c7", "#7c3aed", "#d97706", "#e11d48", "#059669"];
+    const initials = (n) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+    const warnaDari = (n) => warna[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % warna.length];
+
+    function toast(msg, type = "ok") {
+      const el = document.createElement("div");
+      el.className = "toast-item" + (type === "del" ? " del" : "");
+      el.innerHTML = `<i class="bi ${type === "del" ? "bi-trash3-fill" : "bi-check-circle-fill"}"></i>${esc(msg)}`;
+      $("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    /* ---------- Render ---------- */
+    function renderStats(all) {
+      const now = new Date();
+      const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      $("sTotal").textContent = all.length;
+      $("sBulan").textContent = all.filter((r) => r.tanggal.startsWith(prefix)).length;
+      $("sPasien").textContent = new Set(all.map((r) => r.idPasien)).size;
+      $("sDokter").textContent = new Set(all.map((r) => r.dokter)).size;
+    }
+
+    function renderFilter(all) {
+      const sel = $("filterDokter"), cur = sel.value;
+      const dokters = [...new Set(all.map((r) => r.dokter))].sort();
+      sel.innerHTML = `<option value="">Semua Dokter</option>` + dokters.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      sel.value = dokters.includes(cur) ? cur : "";
+    }
+
+    function render() {
+      const all = getData();
+      renderStats(all);
+      renderFilter(all);
+      const q = $("cari").value.toLowerCase(), fd = $("filterDokter").value;
+      const data = all.filter((r) =>
+        (!fd || r.dokter === fd) && Object.values(r).join(" ").toLowerCase().includes(q));
+
+      if (!data.length) {
+        $("tbody").innerHTML = `<tr><td colspan="7" class="empty"><i class="bi bi-folder2-open"></i>Belum ada data rekam medis</td></tr>`;
+      } else {
+        $("tbody").innerHTML = data.map((r, i) => `
+          <tr style="animation-delay:${i * 40}ms">
+            <td class="center">${i + 1}</td>
+            <td><span class="pill">${esc(r.id)}</span></td>
+            <td>
+              <div class="person">
+                <div class="av" style="background:${warnaDari(r.nama)}">${esc(initials(r.nama))}</div>
+                <div>${esc(r.nama)}<div style="font-size:12px;color:var(--muted);font-weight:500">${esc(r.idPasien)}</div></div>
+              </div>
+            </td>
+            <td><span class="pill alt"><i class="bi bi-person-badge"></i> ${esc(r.dokter)}</span></td>
+            <td class="diag">${esc(r.diagnosa)}</td>
+            <td><span class="date"><i class="bi bi-calendar3"></i>${fmtTanggal(r.tanggal)}</span></td>
+            <td>
+              <div class="aksi">
+                <button class="btn-icon btn-edit" onclick="editData('${r.id}')" title="Edit"><i class="bi bi-pencil-square"></i></button>
+                <button class="btn-icon btn-del" onclick="mintaHapus('${r.id}')" title="Hapus"><i class="bi bi-trash3"></i></button>
+              </div>
+            </td>
+          </tr>`).join("");
+      }
+      $("tableFoot").textContent = `Menampilkan ${data.length} dari ${all.length} rekam medis`;
+    }
+
+    /* ---------- Modal tambah / edit ---------- */
+    const fields = ["fIdPasien", "fNama", "fDokter", "fDiagnosa", "fTanggal"];
+    function bukaModal(judul) { $("modalTitle").textContent = judul; $("overlay").classList.add("show"); }
+    function tutupModal() {
+      $("overlay").classList.remove("show");
+      ["fId", ...fields].forEach((id) => ($(id).value = ""));
+      fields.forEach((id) => $("g-" + id).classList.remove("err"));
+    }
+    function nextId(data) {
+      const max = data.reduce((m, r) => Math.max(m, parseInt(r.id.replace("RM-", "")) || 0), 0);
+      return "RM-" + String(max + 1).padStart(3, "0");
+    }
+
+    function simpan() {
+      const rec = {
+        id: $("fId").value,
+        idPasien: $("fIdPasien").value.trim(),
+        nama: $("fNama").value.trim(),
+        dokter: $("fDokter").value.trim(),
+        diagnosa: $("fDiagnosa").value.trim(),
+        tanggal: $("fTanggal").value
+      };
+      let valid = true;
+      fields.forEach((id) => {
+        const kosong = !$(id).value.trim();
+        $("g-" + id).classList.toggle("err", kosong);
+        if (kosong) valid = false;
+      });
+      if (!valid) { toast("Semua field wajib diisi!", "del"); return; }
+
+      const data = getData();
+      if (rec.id) {
+        data[data.findIndex((r) => r.id === rec.id)] = rec;
+        toast("Rekam medis berhasil diperbarui");
+      } else {
+        rec.id = nextId(data);
+        data.push(rec);
+        toast("Rekam medis berhasil ditambahkan");
+      }
+      saveData(data);
+      tutupModal();
+      render();
+    }
+
+    function editData(id) {
+      const r = getData().find((x) => x.id === id);
+      if (!r) return;
+      $("fId").value = r.id;
+      fields.forEach((f) => ($(f).value = r[f.slice(1).charAt(0).toLowerCase() + f.slice(2)] ?? ""));
+      bukaModal("Edit Rekam Medis");
+    }
+
+    /* ---------- Hapus ---------- */
+    function mintaHapus(id) {
+      const r = getData().find((x) => x.id === id);
+      hapusId = id;
+      $("hapusInfo").textContent = `Rekam medis ${r.nama} (${r.id}) akan dihapus permanen.`;
+      $("overlayHapus").classList.add("show");
+    }
+    function tutupHapus() { $("overlayHapus").classList.remove("show"); hapusId = null; }
+
+    /* ---------- Event ---------- */
+    $("btnTambah").addEventListener("click", () => bukaModal("Tambah Rekam Medis"));
+    $("btnBatal").addEventListener("click", tutupModal);
+    $("btnSimpan").addEventListener("click", simpan);
+    $("btnBatalHapus").addEventListener("click", tutupHapus);
+    $("btnYaHapus").addEventListener("click", () => {
+      saveData(getData().filter((r) => r.id !== hapusId));
+      tutupHapus(); render(); toast("Rekam medis berhasil dihapus", "del");
+    });
+    $("cari").addEventListener("input", render);
+    $("filterDokter").addEventListener("change", render);
+    $("overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") tutupModal(); });
+    $("overlayHapus").addEventListener("click", (e) => { if (e.target.id === "overlayHapus") tutupHapus(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { tutupModal(); tutupHapus(); } });
+
+    $("hamburger").addEventListener("click", () => { $("sidebar").classList.add("open"); $("backdrop").classList.add("show"); });
+    $("backdrop").addEventListener("click", () => { $("sidebar").classList.remove("open"); $("backdrop").classList.remove("show"); });
+
+    $("btnLogout").addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("loggedInUser"); // sesuaikan key login
+      location.href = "../login.html";
+    });
+
+    render();
+  </script>
 </body>
 </html>
