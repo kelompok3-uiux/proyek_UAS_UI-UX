@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sidebar</title>
+  <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .sidebar {
+      width: 250px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0f766e 0%, #064e48 100%);
+      color: #fff;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: width 0.25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      margin-bottom: 8px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #fff;
+      color: #0f766e;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .brand-text {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .brand-text small {
+      display: block;
+      font-weight: 500;
+      opacity: 0.75;
+      font-size: 11px;
+    }
+
+    .btn-toggle {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      margin-bottom: 4px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-toggle:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .menu-label {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.6;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    .menu-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255, 255, 255, 0.88);
+      text-decoration: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .menu-btn i {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      transform: translateX(3px);
+    }
+
+    .menu-btn.active {
+      background: #fff;
+      color: #0b5d57;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 14px;
+    }
+
+    .btn-logout {
+      background: #fecaca;
+      color: #7f1d1d;
+      font-weight: 600;
+    }
+
+    .btn-logout:hover {
+      background: #fca5a5;
+      color: #7f1d1d;
+    }
+
+    /* Mode sidebar tertutup (hanya tampil ikon) */
+    .sidebar.tutup {
+      width: 76px;
+      padding: 20px 10px;
+    }
+
+    .sidebar.tutup .brand {
+      justify-content: center;
+      padding: 10px 0 18px;
+    }
+
+    .sidebar.tutup .btn-toggle {
+      align-self: center;
+    }
+
+    .sidebar.tutup .menu-btn {
+      justify-content: center;
+      padding: 11px 0;
+    }
+
+    .sidebar.tutup .teks-sidebar {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar" id="sidebar">
+    <!-- Brand -->
+    <div class="brand">
+      <div class="brand-logo"><i class="bi bi-hospital-fill"></i></div>
+      <div class="brand-text teks-sidebar">
+        Klinik Pratama<br>UFA Medika K3
+        <small>Panel Admin</small>
+      </div>
+    </div>
+
+    <!-- Tombol buka / tutup sidebar -->
+    <button type="button" class="btn-toggle" id="btnToggle" title="Buka / Tutup Sidebar">
+      <i class="bi bi-chevron-left"></i>
+    </button>
+
+    <!-- Menu Utama -->
+    <div class="menu-label teks-sidebar">Menu Utama</div>
+    <a href="main.html" target="showframe" title="Dashboard" class="menu-btn active">
+      <i class="bi bi-grid-1x2-fill"></i>
+      <span class="teks-sidebar">Dashboard</span>
+    </a>
+    <a href="pasien.html" target="showframe" title="Data Pasien" class="menu-btn">
+      <i class="bi bi-people-fill"></i>
+      <span class="teks-sidebar">Data Pasien</span>
+    </a>
+    <a href="dokter.html" target="showframe" title="Data Dokter" class="menu-btn">
+      <i class="bi bi-person-vcard-fill"></i>
+      <span class="teks-sidebar">Data Dokter</span>
+    </a>
+    <a href="rekam-medis.html" target="showframe" title="Rekam Medis" class="menu-btn">
+      <i class="bi bi-journal-medical"></i>
+      <span class="teks-sidebar">Rekam Medis</span>
+    </a>
+
+    <!-- Bawah -->
+    <div class="sidebar-bottom">
+      <a href="../index.html#tentang" target="_top" title="About Us" class="menu-btn">
+        <i class="bi bi-info-circle-fill"></i>
+        <span class="teks-sidebar">About Us</span>
+      </a>
+      <a href="../login.html" target="_top" title="Logout" class="menu-btn btn-logout">
+        <i class="bi bi-box-arrow-right"></i>
+        <span class="teks-sidebar">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <script>
+    const menu = document.querySelectorAll('.menu-btn:not(.btn-logout)');
+    menu.forEach(btn => {
+      if (btn.getAttribute('target') !== 'showframe') return;
+      btn.addEventListener('click', () => {
+        menu.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    // Buka / tutup sidebar (sekaligus ubah lebar iframe di dashboard.html)
+    const sidebar = document.getElementById('sidebar');
+    const btnToggle = document.getElementById('btnToggle');
+    const ikonToggle = btnToggle.querySelector('i');
+
+    btnToggle.addEventListener('click', () => {
+      const tutup = sidebar.classList.toggle('tutup');
+      ikonToggle.className = tutup ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
+      if (window.frameElement) {
+        window.frameElement.style.width = tutup ? '76px' : '250px';
+      }
+    });
+  </script>
+</body>
+</html>

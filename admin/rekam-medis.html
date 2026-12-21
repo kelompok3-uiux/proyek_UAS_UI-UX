@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rekam Medis - Klinik Pratama UFA Medika K3</title>
+
+  <!-- Bootstrap & Bootstrap Icons (lokal) - sesuaikan path dengan struktur folder proyek -->
+  <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.min.css">
+  <!-- Font (opsional, akan fallback ke font sistem jika offline) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+
+  <style>
+    :root {
+      --teal: #0f766e;
+      --teal-dark: #0b5d57;
+      --teal-deep: #064e48;
+      --teal-light: #14b8a6;
+      --mint: #ccfbef;
+      --mint-soft: #ecfdf8;
+      --ink: #0f2a28;
+      --muted: #5b7370;
+      --line: #d5ebe6;
+      --shadow: 0 8px 24px rgba(15, 118, 110, .10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 400px at 100% 0%, #b6f5e6 0%, transparent 60%),
+        linear-gradient(180deg, #d9fbf1 0%, #e9fcf7 100%);
+      background-attachment: fixed;
+    }
+
+    /* ================= KONTEN ================= */
+    .content { padding: 24px 28px 40px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .page-title h1 { font-size: 26px; font-weight: 800; margin: 0; letter-spacing: -.02em; }
+    .page-title p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .user-chip { display: flex; align-items: center; gap: 10px; background: #fff; padding: 6px 14px 6px 6px;
+      border-radius: 999px; box-shadow: var(--shadow); font-size: 13px; font-weight: 600; }
+    .user-chip .av { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--teal-light), var(--teal));
+      color: #fff; display: grid; place-items: center; font-size: 15px; }
+
+    /* ---- Kartu statistik ---- */
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stat {
+      background: #fff; border-radius: 18px; padding: 18px; display: flex; align-items: center; gap: 14px;
+      box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; border: 1px solid #e6f6f2;
+    }
+    .stat:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15,118,110,.18); }
+    .stat .ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 24px; color: #fff; }
+    .ic.c1 { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .ic.c2 { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+    .ic.c3 { background: linear-gradient(135deg, #a78bfa, #7c3aed); }
+    .ic.c4 { background: linear-gradient(135deg, #fbbf24, #d97706); }
+    .stat .num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+    /* ---- Kartu tabel ---- */
+    .card-table { background: #fff; border-radius: 20px; box-shadow: var(--shadow); border: 1px solid #e6f6f2; overflow: hidden; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      padding: 18px 22px; border-bottom: 1px solid var(--line); }
+    .card-head h2 { font-size: 17px; margin: 0; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .card-head h2 i { color: var(--teal); }
+    .tools { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .search { position: relative; }
+    .search i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .search input, .tools select {
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 9px 14px 9px 36px; font-size: 14px;
+      background: var(--mint-soft); outline: none; transition: .2s; min-width: 220px; font-family: inherit;
+    }
+    .tools select { padding-left: 14px; min-width: 160px; }
+    .search input:focus, .tools select:focus { border-color: var(--teal-light); background: #fff; box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+    .btn-teal {
+      background: linear-gradient(135deg, var(--teal-light), var(--teal)); color: #fff; border: 0; border-radius: 12px;
+      padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+      box-shadow: 0 6px 14px rgba(15,118,110,.3); transition: .2s; font-family: inherit;
+    }
+    .btn-teal:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(15,118,110,.4); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px; }
+    thead th {
+      background: var(--mint-soft); color: var(--teal-dark); text-align: left; padding: 14px 16px;
+      font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; white-space: nowrap;
+    }
+    tbody td { padding: 14px 16px; border-top: 1px solid #edf6f4; vertical-align: middle; }
+    tbody tr { transition: background .15s; animation: rowIn .35s ease both; }
+    tbody tr:hover { background: #f3fcf9; }
+    @keyframes rowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .center { text-align: center; }
+    .pill { display: inline-block; padding: 4px 10px; border-radius: 999px; background: var(--mint); color: var(--teal-dark);
+      font-weight: 700; font-size: 12px; }
+    .pill.alt { background: #e0f2fe; color: #075985; }
+    .person { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+    .person .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+    .diag { color: #374e4b; max-width: 260px; }
+    .date { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+
+    .aksi { display: flex; gap: 6px; justify-content: center; }
+    .btn-icon { border: 0; width: 34px; height: 34px; border-radius: 10px; cursor: pointer; font-size: 15px; transition: .2s; }
+    .btn-edit { background: #e0f2fe; color: #0369a1; }
+    .btn-edit:hover { background: #0284c7; color: #fff; transform: translateY(-2px); }
+    .btn-del { background: #fee2e2; color: #b91c1c; }
+    .btn-del:hover { background: #dc2626; color: #fff; transform: translateY(-2px); }
+
+    .empty { text-align: center; padding: 50px 20px; color: var(--muted); }
+    .empty i { font-size: 52px; color: #9ddfd2; display: block; margin-bottom: 8px; }
+    .table-foot { padding: 14px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; background: var(--mint-soft); }
+
+    /* ================= MODAL ================= */
+    .overlay { position: fixed; inset: 0; background: rgba(6,40,37,.55); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .overlay.show { display: flex; animation: fade .2s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(20px) scale(.96); } to { opacity: 1; transform: none; } }
+    .modal-box { background: #fff; border-radius: 22px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto;
+      box-shadow: 0 30px 60px rgba(0,0,0,.3); animation: pop .3s ease; }
+    .modal-head { background: linear-gradient(135deg, var(--teal-light), var(--teal-dark)); color: #fff; padding: 20px 24px;
+      display: flex; align-items: center; gap: 12px; }
+    .modal-head i { font-size: 26px; }
+    .modal-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
+    .modal-body { padding: 22px 24px 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+    .field input, .field textarea {
+      width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px;
+      background: var(--mint-soft); outline: none; transition: .2s; font-family: inherit; resize: vertical;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--teal-light); background: #fff; box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+    .field.err input, .field.err textarea { border-color: #ef4444; background: #fef2f2; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 22px; }
+    .btn-gray { background: #eef2f1; color: #3f5552; border: 0; border-radius: 12px; padding: 10px 18px; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .btn-gray:hover { background: #dfe7e5; }
+    .btn-red { background: linear-gradient(135deg, #f87171, #dc2626); color: #fff; border: 0; border-radius: 12px; padding: 10px 18px; cursor: pointer; font-weight: 600; font-family: inherit; }
+    .confirm { max-width: 400px; text-align: center; padding: 30px 26px 8px; }
+    .confirm .big { width: 70px; height: 70px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: grid; place-items: center; font-size: 34px; margin: 0 auto 14px; }
+    .confirm h3 { margin: 0 0 6px; font-size: 19px; }
+    .confirm p { color: var(--muted); font-size: 14px; margin: 0; }
+    .confirm .modal-actions { justify-content: center; }
+
+    /* ================= TOAST ================= */
+    .toasts { position: fixed; top: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; }
+    .toast-item { background: #fff; border-left: 5px solid var(--teal-light); border-radius: 12px; padding: 12px 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.18); display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;
+      animation: slide .35s ease; }
+    .toast-item.del { border-color: #ef4444; }
+    .toast-item i { font-size: 20px; color: var(--teal); }
+    .toast-item.del i { color: #ef4444; }
+    @keyframes slide { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+
+    /* ================= RESPONSIF ================= */
+    @media (max-width: 900px) {
+      .content { padding: 18px 14px 40px; }
+      .user-chip span { display: none; }
+      .user-chip { padding: 6px; }
+      .modal-body { grid-template-columns: 1fr; }
+      .search input { min-width: 0; width: 100%; }
+      .search { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= KONTEN ================= -->
+  <main class="content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="page-title">
+          <h1>Rekam Medis</h1>
+          <p>Kelola pencatatan riwayat pemeriksaan pasien</p>
+        </div>
+      </div>
+      <div class="user-chip"><div class="av"><i class="bi bi-person-fill"></i></div><span>Administrator</span></div>
+    </div>
+
+    <!-- Statistik -->
+    <section class="stats">
+      <div class="stat"><div class="ic c1"><i class="bi bi-journal-medical"></i></div><div><div class="num" id="sTotal">0</div><div class="lbl">Total Rekam Medis</div></div></div>
+      <div class="stat"><div class="ic c2"><i class="bi bi-calendar-check"></i></div><div><div class="num" id="sBulan">0</div><div class="lbl">Kunjungan Bulan Ini</div></div></div>
+      <div class="stat"><div class="ic c3"><i class="bi bi-people"></i></div><div><div class="num" id="sPasien">0</div><div class="lbl">Pasien Tercatat</div></div></div>
+      <div class="stat"><div class="ic c4"><i class="bi bi-person-badge"></i></div><div><div class="num" id="sDokter">0</div><div class="lbl">Dokter Terlibat</div></div></div>
+    </section>
+
+    <!-- Tabel -->
+    <section class="card-table">
+      <div class="card-head">
+        <h2><i class="bi bi-table"></i> Daftar Rekam Medis</h2>
+        <div class="tools">
+          <div class="search"><i class="bi bi-search"></i><input type="text" id="cari" placeholder="Cari nama, diagnosa, ID..."></div>
+          <select id="filterDokter"><option value="">Semua Dokter</option></select>
+          <button class="btn-teal" id="btnTambah"><i class="bi bi-plus-circle-fill"></i> Tambah Data</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center" style="width:60px">No</th>
+              <th>ID Rekam</th>
+              <th>Pasien</th>
+              <th>Dokter</th>
+              <th>Diagnosa</th>
+              <th>Tanggal</th>
+              <th class="center" style="width:110px">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot" id="tableFoot"></div>
+    </section>
+  </main>
+
+  <!-- ================= MODAL TAMBAH / EDIT ================= -->
+  <div class="overlay" id="overlay">
+    <div class="modal-box">
+      <div class="modal-head"><i class="bi bi-file-earmark-medical-fill"></i><h3 id="modalTitle">Tambah Rekam Medis</h3></div>
+      <input type="hidden" id="fId">
+      <div class="modal-body">
+        <div class="field" id="g-fIdPasien"><label for="fIdPasien">ID Pasien</label><input type="text" id="fIdPasien" placeholder="contoh: P-001"></div>
+        <div class="field" id="g-fTanggal"><label for="fTanggal">Tanggal Kunjungan</label><input type="date" id="fTanggal"></div>
+        <div class="field full" id="g-fNama"><label for="fNama">Nama Pasien</label><input type="text" id="fNama" placeholder="Nama lengkap pasien"></div>
+        <div class="field full" id="g-fDokter"><label for="fDokter">Dokter Pemeriksa</label><input type="text" id="fDokter" placeholder="contoh: dr. Andi Wijaya"></div>
+        <div class="field full" id="g-fDiagnosa"><label for="fDiagnosa">Diagnosa / Keluhan</label><textarea id="fDiagnosa" rows="3" placeholder="Tuliskan diagnosa atau keluhan pasien"></textarea></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-gray" id="btnBatal">Batal</button>
+        <button class="btn-teal" id="btnSimpan"><i class="bi bi-check2-circle"></i> Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL HAPUS ================= -->
+  <div class="overlay" id="overlayHapus">
+    <div class="modal-box confirm">
+      <div class="big"><i class="bi bi-trash3-fill"></i></div>
+      <h3>Hapus Rekam Medis?</h3>
+      <p id="hapusInfo">Data yang dihapus tidak dapat dikembalikan.</p>
+      <div class="modal-actions">
+        <button class="btn-gray" id="btnBatalHapus">Batal</button>
+        <button class="btn-red" id="btnYaHapus">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script>
+    const KEY = "rekamMedis";
+    const $ = (id) => document.getElementById(id);
+    let hapusId = null;
+
+    // Proteksi halaman admin (sesuaikan key dengan login.html buatan Arkan)
+    // if (!localStorage.getItem("loggedInUser")) location.href = "../login.html";
+
+    /* ---------- Data ---------- */
+    function getData() {
+      let data = JSON.parse(localStorage.getItem(KEY));
+      if (!data) {
+        data = [
+          { id: "RM-001", idPasien: "P-001", nama: "Budi Santoso", dokter: "dr. Andi Wijaya", diagnosa: "Demam dan flu", tanggal: "2026-12-01" },
+          { id: "RM-002", idPasien: "P-002", nama: "Siti Aminah", dokter: "dr. Rina Putri", diagnosa: "Hipertensi ringan", tanggal: "2026-12-03" },
+          { id: "RM-003", idPasien: "P-003", nama: "Agus Pratama", dokter: "dr. Andi Wijaya", diagnosa: "Gastritis", tanggal: "2026-12-10" }
+        ];
+        localStorage.setItem(KEY, JSON.stringify(data));
+      }
+      return data;
+    }
+    const saveData = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+
+    /* ---------- Helper ---------- */
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const fmtTanggal = (t) => {
+      if (!t) return "-";
+      const [y, m, d] = t.split("-");
+      const bulan = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+      return `${parseInt(d)} ${bulan[parseInt(m) - 1]} ${y}`;
+    };
+    const warna = ["#14b8a6", "#0284c7", "#7c3aed", "#d97706", "#e11d48", "#059669"];
+    const initials = (n) => n.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+    const warnaDari = (n) => warna[[...n].reduce((a, c) => a + c.charCodeAt(0), 0) % warna.length];
+
+    function toast(msg, type = "ok") {
+      const el = document.createElement("div");
+      el.className = "toast-item" + (type === "del" ? " del" : "");
+      el.innerHTML = `<i class="bi ${type === "del" ? "bi-trash3-fill" : "bi-check-circle-fill"}"></i>${esc(msg)}`;
+      $("toasts").appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    /* ---------- Render ---------- */
+    function renderStats(all) {
+      const now = new Date();
+      const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      $("sTotal").textContent = all.length;
+      $("sBulan").textContent = all.filter((r) => r.tanggal.startsWith(prefix)).length;
+      $("sPasien").textContent = new Set(all.map((r) => r.idPasien)).size;
+      $("sDokter").textContent = new Set(all.map((r) => r.dokter)).size;
+    }
+
+    function renderFilter(all) {
+      const sel = $("filterDokter"), cur = sel.value;
+      const dokters = [...new Set(all.map((r) => r.dokter))].sort();
+      sel.innerHTML = `<option value="">Semua Dokter</option>` + dokters.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("");
+      sel.value = dokters.includes(cur) ? cur : "";
+    }
+
+    function render() {
+      const all = getData();
+      renderStats(all);
+      renderFilter(all);
+      const q = $("cari").value.toLowerCase(), fd = $("filterDokter").value;
+      const data = all.filter((r) =>
+        (!fd || r.dokter === fd) && Object.values(r).join(" ").toLowerCase().includes(q));
+
+      if (!data.length) {
+        $("tbody").innerHTML = `<tr><td colspan="7" class="empty"><i class="bi bi-folder2-open"></i>Belum ada data rekam medis</td></tr>`;
+      } else {
+        $("tbody").innerHTML = data.map((r, i) => `
+          <tr style="animation-delay:${i * 40}ms">
+            <td class="center">${i + 1}</td>
+            <td><span class="pill">${esc(r.id)}</span></td>
+            <td>
+              <div class="person">
+                <div class="av" style="background:${warnaDari(r.nama)}">${esc(initials(r.nama))}</div>
+                <div>${esc(r.nama)}<div style="font-size:12px;color:var(--muted);font-weight:500">${esc(r.idPasien)}</div></div>
+              </div>
+            </td>
+            <td><span class="pill alt"><i class="bi bi-person-badge"></i> ${esc(r.dokter)}</span></td>
+            <td class="diag">${esc(r.diagnosa)}</td>
+            <td><span class="date"><i class="bi bi-calendar3"></i>${fmtTanggal(r.tanggal)}</span></td>
+            <td>
+              <div class="aksi">
+                <button class="btn-icon btn-edit" onclick="editData('${r.id}')" title="Edit"><i class="bi bi-pencil-square"></i></button>
+                <button class="btn-icon btn-del" onclick="mintaHapus('${r.id}')" title="Hapus"><i class="bi bi-trash3"></i></button>
+              </div>
+            </td>
+          </tr>`).join("");
+      }
+      $("tableFoot").textContent = `Menampilkan ${data.length} dari ${all.length} rekam medis`;
+    }
+
+    /* ---------- Modal tambah / edit ---------- */
+    const fields = ["fIdPasien", "fNama", "fDokter", "fDiagnosa", "fTanggal"];
+    function bukaModal(judul) { $("modalTitle").textContent = judul; $("overlay").classList.add("show"); }
+    function tutupModal() {
+      $("overlay").classList.remove("show");
+      ["fId", ...fields].forEach((id) => ($(id).value = ""));
+      fields.forEach((id) => $("g-" + id).classList.remove("err"));
+    }
+    function nextId(data) {
+      const max = data.reduce((m, r) => Math.max(m, parseInt(r.id.replace("RM-", "")) || 0), 0);
+      return "RM-" + String(max + 1).padStart(3, "0");
+    }
+
+    function simpan() {
+      const rec = {
+        id: $("fId").value,
+        idPasien: $("fIdPasien").value.trim(),
+        nama: $("fNama").value.trim(),
+        dokter: $("fDokter").value.trim(),
+        diagnosa: $("fDiagnosa").value.trim(),
+        tanggal: $("fTanggal").value
+      };
+      let valid = true;
+      fields.forEach((id) => {
+        const kosong = !$(id).value.trim();
+        $("g-" + id).classList.toggle("err", kosong);
+        if (kosong) valid = false;
+      });
+      if (!valid) { toast("Semua field wajib diisi!", "del"); return; }
+
+      const data = getData();
+      if (rec.id) {
+        data[data.findIndex((r) => r.id === rec.id)] = rec;
+        toast("Rekam medis berhasil diperbarui");
+      } else {
+        rec.id = nextId(data);
+        data.push(rec);
+        toast("Rekam medis berhasil ditambahkan");
+      }
+      saveData(data);
+      tutupModal();
+      render();
+    }
+
+    function editData(id) {
+      const r = getData().find((x) => x.id === id);
+      if (!r) return;
+      $("fId").value = r.id;
+      fields.forEach((f) => ($(f).value = r[f.slice(1).charAt(0).toLowerCase() + f.slice(2)] ?? ""));
+      bukaModal("Edit Rekam Medis");
+    }
+
+    /* ---------- Hapus ---------- */
+    function mintaHapus(id) {
+      const r = getData().find((x) => x.id === id);
+      hapusId = id;
+      $("hapusInfo").textContent = `Rekam medis ${r.nama} (${r.id}) akan dihapus permanen.`;
+      $("overlayHapus").classList.add("show");
+    }
+    function tutupHapus() { $("overlayHapus").classList.remove("show"); hapusId = null; }
+
+    /* ---------- Event ---------- */
+    $("btnTambah").addEventListener("click", () => bukaModal("Tambah Rekam Medis"));
+    $("btnBatal").addEventListener("click", tutupModal);
+    $("btnSimpan").addEventListener("click", simpan);
+    $("btnBatalHapus").addEventListener("click", tutupHapus);
+    $("btnYaHapus").addEventListener("click", () => {
+      saveData(getData().filter((r) => r.id !== hapusId));
+      tutupHapus(); render(); toast("Rekam medis berhasil dihapus", "del");
+    });
+    $("cari").addEventListener("input", render);
+    $("filterDokter").addEventListener("change", render);
+    $("overlay").addEventListener("click", (e) => { if (e.target.id === "overlay") tutupModal(); });
+    $("overlayHapus").addEventListener("click", (e) => { if (e.target.id === "overlayHapus") tutupHapus(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { tutupModal(); tutupHapus(); } });
+
+    render();
+  </script>
+</body>
+</html>

@@ -17,14 +17,14 @@ if (formRegister) {
     e.preventDefault();
 
     const nama = document.getElementById('nama').value.trim();
-    const username = document.getElementById('username').value.trim();
+    const username = document.getElementById('username').value.trim().toLowerCase();
     const password = document.getElementById('password').value;
     const konfirmasi = document.getElementById('konfirmasi').value;
     const alertBox = document.getElementById('alertRegister');
 
     const users = getUsers();
 
-    if (users.some(u => u.username === username)) {
+    if (users.some(u => u.username.toLowerCase() === username)) {
       alertBox.className = 'alert alert-danger py-2 small';
       alertBox.textContent = 'Username sudah terdaftar, silakan pilih yang lain.';
       return;
@@ -53,12 +53,13 @@ if (formLogin) {
   formLogin.addEventListener('submit', (e) => {
     e.preventDefault();
 
-    const username = document.getElementById('username').value.trim();
+    const username = document.getElementById('username').value.trim().toLowerCase();
     const password = document.getElementById('password').value;
     const alertError = document.getElementById('alertError');
 
     const users = getUsers();
-    const userCocok = users.find(u => u.username === username && u.password === password);
+    const userCocok = users.find(
+      u => u.username.toLowerCase() === username && u.password === password);
 
     if (userCocok) {
       // Simpan status login
