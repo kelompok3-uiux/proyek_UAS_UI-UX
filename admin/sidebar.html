@@ -15,15 +15,16 @@
     }
 
     .sidebar {
-      width: 250px;
+      width: 100%;
       min-height: 100vh;
+      min-height: 100dvh;
       background: linear-gradient(180deg, #0f766e 0%, #064e48 100%);
       color: #fff;
       padding: 20px 14px;
       display: flex;
       flex-direction: column;
       gap: 6px;
-      transition: width 0.25s ease;
+      box-sizing: border-box;
     }
 
     .brand {
@@ -68,8 +69,8 @@
       color: #fff;
       border: 0;
       border-radius: 8px;
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       display: grid;
       place-items: center;
       cursor: pointer;
@@ -144,13 +145,18 @@
 
     /* Mode sidebar tertutup (hanya tampil ikon) */
     .sidebar.tutup {
-      width: 76px;
-      padding: 20px 10px;
+      padding: 16px 8px;
     }
 
     .sidebar.tutup .brand {
       justify-content: center;
-      padding: 10px 0 18px;
+      padding: 8px 0 14px;
+    }
+
+    .sidebar.tutup .brand-logo {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
     }
 
     .sidebar.tutup .btn-toggle {
@@ -160,6 +166,10 @@
     .sidebar.tutup .menu-btn {
       justify-content: center;
       padding: 11px 0;
+    }
+
+    .sidebar.tutup .menu-btn:hover {
+      transform: none;
     }
 
     .sidebar.tutup .teks-sidebar {
@@ -217,26 +227,50 @@
   </aside>
 
   <script>
+    const sidebar = document.getElementById('sidebar');
+    const btnToggle = document.getElementById('btnToggle');
+    const ikonToggle = btnToggle.querySelector('i');
+
+    function cekModeHP() {
+      const lebarLayar = window.parent ? window.parent.innerWidth : window.innerWidth;
+      return lebarLayar <= 768;
+    }
+
+    function aturSidebar(tutup) {
+      sidebar.classList.toggle('tutup', tutup);
+      ikonToggle.className = tutup ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
+
+      if (window.frameElement) {
+        if (cekModeHP()) {
+          window.frameElement.style.width = tutup ? '64px' : '240px';
+        } else {
+          window.frameElement.style.width = tutup ? '76px' : '250px';
+        }
+      }
+    }
+
+    // Saat pertama dibuka: otomatis tertutup di HP, terbuka di laptop
+    aturSidebar(cekModeHP());
+
+    // Sesuaikan otomatis jika ukuran layar berubah
+    if (window.parent) {
+      window.parent.addEventListener('resize', () => aturSidebar(cekModeHP()));
+    }
+
+    // Klik tombol buka / tutup
+    btnToggle.addEventListener('click', () => {
+      aturSidebar(!sidebar.classList.contains('tutup'));
+    });
+
+    // Pindah status active + otomatis tutup lagi setelah pilih menu di HP
     const menu = document.querySelectorAll('.menu-btn:not(.btn-logout)');
     menu.forEach(btn => {
       if (btn.getAttribute('target') !== 'showframe') return;
       btn.addEventListener('click', () => {
         menu.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        if (cekModeHP()) aturSidebar(true);
       });
-    });
-
-    // Buka / tutup sidebar (sekaligus ubah lebar iframe di dashboard.html)
-    const sidebar = document.getElementById('sidebar');
-    const btnToggle = document.getElementById('btnToggle');
-    const ikonToggle = btnToggle.querySelector('i');
-
-    btnToggle.addEventListener('click', () => {
-      const tutup = sidebar.classList.toggle('tutup');
-      ikonToggle.className = tutup ? 'bi bi-chevron-right' : 'bi bi-chevron-left';
-      if (window.frameElement) {
-        window.frameElement.style.width = tutup ? '76px' : '250px';
-      }
     });
   </script>
 </body>
