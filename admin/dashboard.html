@@ -1,426 +1,56 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Beranda - Klinik Pratama UFA Medika K3</title>
-    <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;800&display=swap"
-    />
-    <style>
-      /* ===== Desain ===== */
-      :root {
-        --hijau: #0b6b4f;
-        --tinta: #16302a;
-        --latar: #eef3f1;
-        --kuning: #f2b705;
-        --garis: #d5e0dc;
-      }
-      body {
-        margin: 0;
-        background: var(--latar);
-        color: var(--tinta);
-        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-      }
-      h1 {
-        font-size: 1.5rem;
-        font-weight: 800;
-        margin: 0;
-      }
-      h2 {
-        font-size: 1rem;
-        font-weight: 800;
-        margin: 0 0 1rem;
-      }
-      .kotak {
-        background: #fff;
-        border: 1px solid var(--garis);
-        border-radius: 10px;
-        padding: 1.25rem;
-        height: 100%;
-      }
-      .antrean {
-        background: var(--hijau);
-        color: #fff;
-        border-radius: 10px;
-        padding: 1.5rem;
-        border-bottom: 6px solid var(--kuning);
-        display: grid;
-        grid-template-columns: 2fr repeat(3, 1fr);
-        gap: 1rem;
-        align-items: center;
-      }
-      .antrean b {
-        display: block;
-        font-size: 1.75rem;
-        line-height: 1.1;
-      }
-      .antrean div:first-child b {
-        font-size: 3.5rem;
-      }
-      .grafik {
-        display: flex;
-        gap: 0.75rem;
-        height: 170px;
-      }
-      .batang {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        text-align: center;
-        font-size: 0.8rem;
-      }
-      .batang i {
-        display: block;
-        background: #9cc5b7;
-        border-radius: 4px 4px 0 0;
-        transition: height 0.3s;
-      }
-      .batang:last-child i {
-        background: var(--hijau);
-      }
-      .table {
-        color: var(--tinta);
-        margin: 0;
-      }
-      .table td {
-        vertical-align: middle;
-      }
-      .tombol {
-        background: var(--hijau);
-        color: #fff;
-        border: 0;
-        border-radius: 6px;
-        padding: 0.4rem 0.8rem;
-        white-space: nowrap;
-      }
-      .tombol:focus-visible {
-        outline: 3px solid var(--kuning);
-      }
-      .isian {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-      }
-      .isian .form-control {
-        flex: 1 1 160px;
-        width: auto;
-      }
-      .menipis {
-        background: #fff4cc;
-      }
-      @media (max-width: 576px) {
-        .antrean {
-          grid-template-columns: repeat(3, 1fr);
-        }
-        .antrean div:first-child {
-          grid-column: 1/-1;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .batang i {
-          transition: none;
-        }
-      }
-      /* ===== Login dan peran ===== */
-      .login {
-        max-width: 340px;
-        margin: 10vh auto;
-        height: auto;
-      }
-      body:not(.admin) .khusus-admin {
-        display: none;
-      }
-      [hidden] {
-        display: none !important;
-      }
-    </style>
-  </head>
-  <body>
-    <form id="formLogin" class="kotak login">
-      <h2>Masuk ke dashboard klinik</h2>
-      <input
-        id="akun"
-        class="form-control mb-2"
-        placeholder="Nama akun"
-        aria-label="Nama akun"
-        required
-      />
-      <input
-        id="sandi"
-        type="password"
-        class="form-control mb-2"
-        placeholder="Kata sandi"
-        aria-label="Kata sandi"
-        required
-      />
-      <button class="tombol">Masuk</button>
-      <p id="pesan" class="text-danger mb-0 mt-2" role="alert"></p>
-    </form>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Klinik Pratama UFA Medika K3</title>
+  <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+  <style>
+    .layout-admin {
+      display: flex;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
 
-    <main id="isi" class="container-fluid p-3 p-md-4" hidden>
-      <header class="mb-3">
-        <h1>Klinik Pratama UFA Medika K3</h1>
-        <div id="tanggal" class="text-muted"></div>
-        <button id="keluar" type="button" class="tombol mt-2">Keluar</button>
-      </header>
+    .frame-sidebar {
+      width: 250px;
+      height: 100%;
+      border: 0;
+      flex-shrink: 0;
+      transition: width 0.25s ease;
+    }
 
-      <section class="antrean mb-3">
-        <div><b id="total"></b>pasien terdaftar hari ini</div>
-        <div><b id="menunggu"></b>Menunggu</div>
-        <div><b id="diperiksa"></b>Diperiksa</div>
-        <div><b id="selesai"></b>Selesai</div>
-      </section>
+    .frame-konten {
+      flex-grow: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
 
-      <section class="kotak mb-3">
-        <h2>Antrean pasien</h2>
-        <form id="formPasien" class="isian">
-          <input
-            id="nama"
-            class="form-control"
-            placeholder="Nama pasien"
-            aria-label="Nama pasien"
-            required
-          />
-          <select id="pilihLayanan" class="form-control" aria-label="Layanan"></select>
-          <button class="tombol">Daftarkan pasien</button>
-        </form>
-        <input
-          id="cari"
-          class="form-control mb-2"
-          placeholder="Cari nama di antrean"
-          aria-label="Cari nama"
-        />
-        <div class="table-responsive">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>No.</th>
-                <th>Nama</th>
-                <th>Layanan</th>
-                <th>Status</th>
-                <th class="khusus-admin">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="antrean"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <div class="row">
-        <div class="col-12 col-lg-8 mb-3">
-          <div class="kotak">
-            <h2>Kunjungan 6 hari terakhir</h2>
-            <div id="grafik" class="grafik"></div>
-          </div>
-        </div>
-        <div class="col-12 col-lg-4 mb-3">
-          <div class="kotak">
-            <h2>Pasien per layanan</h2>
-            <table class="table">
-              <tbody id="layanan"></tbody>
-            </table>
-          </div>
-        </div>
-        <div class="col-12 mb-3 khusus-admin">
-          <div class="kotak">
-            <h2>Stok obat</h2>
-            <div class="table-responsive">
-              <table class="table">
-                <thead>
-                  <tr>
-                    <th>Obat</th>
-                    <th>Sisa</th>
-                    <th>Minimum</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="obat"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-      <p class="small text-muted mb-0">
-        Data awal adalah data contoh yang disimpan di browser ini.
-      </p>
-    </main>
-    <script>
-      // ===== Logika admin =====
-      const KUNCI = "ufa-dashboard";
-      const LAYANAN = ["Poli Umum", "Poli Gigi", "KIA dan KB", "Pemeriksaan kesehatan kerja"];
-      const hariIni = new Date().toDateString();
-      const $ = (id) => document.getElementById(id);
-
-      // Data contoh
-      function dataAwal() {
-        const pasien = [];
-        [23, 8, 6, 5].forEach((jumlah, l) => {
-          for (let i = 0; i < jumlah; i++) pasien.push({ layanan: LAYANAN[l] });
-        });
-        pasien.forEach((p, i) => {
-          p.no = i + 1;
-          p.nama = "Pasien contoh " + p.no;
-          p.status = i < 32 ? "Selesai" : i < 35 ? "Diperiksa" : "Menunggu";
-        });
-        return {
-          tanggal: hariIni,
-          pasien,
-          obat: [
-            { nama: "Paracetamol 500 mg", sisa: 80, min: 200 },
-            { nama: "Amoxicillin 500 mg", sisa: 45, min: 100 },
-            { nama: "Oralit", sisa: 12, min: 50 },
-          ],
-        };
+    /* Di layar HP: sidebar mulai tipis (64px) dan saat dibuka menimpa konten */
+    @media (max-width: 768px) {
+      .frame-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 64px;
+        z-index: 1000;
+        box-shadow: 2px 0 12px rgba(0, 0, 0, 0.15);
       }
 
-      let data;
-      try {
-        data = JSON.parse(localStorage.getItem(KUNCI));
-      } catch (e) {
-        data = null;
+      .frame-konten {
+        margin-left: 64px;
       }
-      if (!data) data = dataAwal();
-      if (data.tanggal !== hariIni) {
-        data.tanggal = hariIni;
-        data.pasien = [];
-      }
+    }
+  </style>
+</head>
+<body class="m-0">
 
-      function simpan() {
-        try {
-          localStorage.setItem(KUNCI, JSON.stringify(data));
-        } catch (e) {}
-      }
+  <div class="layout-admin">
+    <iframe src="sidebar.html" name="menuframe" class="frame-sidebar"></iframe>
+    <iframe src="main.html" name="showframe" class="frame-konten"></iframe>
+  </div>
 
-      // Membuat baris tabel; textContent mencegah input dibaca sebagai HTML
-      function baris(isi, labelTombol, aksi) {
-        const tr = document.createElement("tr");
-        isi.forEach((teks) => (tr.insertCell().textContent = teks));
-        if (labelTombol && document.body.classList.contains("admin")) {
-          const b = document.createElement("button");
-          b.className = "tombol";
-          b.textContent = labelTombol;
-          b.onclick = () => {
-            aksi();
-            tampilkan();
-          };
-          tr.insertCell().appendChild(b);
-        }
-        return tr;
-      }
-
-      function tampilkan() {
-        const hitung = (s) => data.pasien.filter((p) => p.status === s).length;
-        $("total").textContent = data.pasien.length;
-        $("menunggu").textContent = hitung("Menunggu");
-        $("diperiksa").textContent = hitung("Diperiksa");
-        $("selesai").textContent = hitung("Selesai");
-
-        const cari = $("cari").value.toLowerCase();
-        const aktif = data.pasien.filter(
-          (p) => p.status !== "Selesai" && p.nama.toLowerCase().includes(cari),
-        );
-        $("antrean").replaceChildren(
-          ...aktif.map((p) =>
-            baris(
-              [p.no, p.nama, p.layanan, p.status],
-              p.status === "Menunggu" ? "Panggil" : "Selesaikan",
-              () => (p.status = p.status === "Menunggu" ? "Diperiksa" : "Selesai"),
-            ),
-          ),
-        );
-        if (!aktif.length) $("antrean").append(baris(["", "Tidak ada pasien dalam antrean"]));
-
-        $("layanan").replaceChildren(
-          ...LAYANAN.map((l) => baris([l, data.pasien.filter((p) => p.layanan === l).length])),
-        );
-
-        $("obat").replaceChildren(
-          ...data.obat.map((o) => {
-            const tr = baris([o.nama, o.sisa, o.min], "Tambah 50", () => (o.sisa += 50));
-            if (o.sisa < o.min) tr.className = "menipis";
-            return tr;
-          }),
-        );
-
-        // Lima hari sebelumnya adalah contoh, batang terakhir mengikuti data hari ini
-        const nilai = [51, 47, 44, 49, 12, data.pasien.length];
-        const maks = Math.max(...nilai);
-        $("grafik").innerHTML = nilai
-          .map((n, i) => {
-            const d = new Date();
-            d.setDate(d.getDate() - (5 - i));
-            const hari = d.toLocaleDateString("id-ID", { weekday: "short" });
-            return `<div class="batang">${n}<i style="height:${(n / maks) * 120}px"></i>${hari}</div>`;
-          })
-          .join("");
-        simpan();
-      }
-
-      LAYANAN.forEach((l) => $("pilihLayanan").add(new Option(l)));
-      $("formPasien").onsubmit = (e) => {
-        e.preventDefault();
-        const nama = $("nama").value.trim();
-        if (!nama) return;
-        data.pasien.push({
-          no: data.pasien.length + 1,
-          nama,
-          layanan: $("pilihLayanan").value,
-          status: "Menunggu",
-        });
-        e.target.reset();
-        tampilkan();
-      };
-      $("cari").oninput = tampilkan;
-      $("tanggal").textContent = new Date().toLocaleDateString("id-ID", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
-      tampilkan();
-
-      // ===== Login (contoh, belum aman untuk dipakai sungguhan) =====
-      const AKUN = {
-        admin: { sandi: "admin123", peran: "admin" },
-        user: { sandi: "user123", peran: "pengguna" },
-      };
-
-      function masuk(peran) {
-        document.body.classList.toggle("admin", peran === "admin");
-        $("formLogin").hidden = true;
-        $("isi").hidden = false;
-        tampilkan();
-      }
-
-      $("formLogin").onsubmit = (e) => {
-        e.preventDefault();
-        const akun = AKUN[$("akun").value.trim()];
-        if (!akun || akun.sandi !== $("sandi").value) {
-          $("pesan").textContent = "Nama akun atau kata sandi salah.";
-          return;
-        }
-        try {
-          sessionStorage.setItem("peran", akun.peran);
-        } catch (err) {}
-        masuk(akun.peran);
-      };
-
-      $("keluar").onclick = () => {
-        try {
-          sessionStorage.removeItem("peran");
-        } catch (err) {}
-        location.reload();
-      };
-
-      try {
-        const peran = sessionStorage.getItem("peran");
-        if (peran) masuk(peran);
-      } catch (err) {}
-    </script>
-  </body>
+</body>
 </html>
