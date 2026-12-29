@@ -143,9 +143,10 @@
         let data = DB.getDashboard();
         let dokter = DB.get('dokter');
 
-        // textContent mencegah input dibaca sebagai HTML
+        // Mengisi baris tabel secara dinamis (minimal 9 baris agar bentuk tabel tetap rapi seperti wireframe).
+        // Menggunakan .append() / textContent bukan innerHTML supaya teks input aman (mencegah XSS).
         function isiTabel(tbody, daftar, kolom) {
-          tbody.replaceChildren();
+          tbody.replaceChildren(); // hapus isi baris lama sebelum render ulang
           for (let i = 0; i < Math.max(daftar.length, BARIS_MINIMUM); i++) {
             const tr = tbody.insertRow();
             for (let k = 0; k < kolom.length; k++) {
@@ -155,6 +156,10 @@
           }
         }
 
+        // Membuat tombol aksi per baris antrian sesuai tahapan:
+        // 1. Belum datang -> muncul tombol "Klaim Hadir" + "Panggil"
+        // 2. Sedang diperiksa ("Periksa") -> berubah jadi tombol "Selesai"
+        // 3. Saat "Selesai" diklik -> otomatis simpan ke Data Pasien & Rekam Medis, lalu hapus dari antrian
         function tombolAksi(pasien) {
           const wrap = document.createElement('div');
           wrap.className = 'd-flex justify-content-center gap-1 flex-wrap';
@@ -264,7 +269,8 @@
           }
         };
 
-        // Perbarui jika data dokter atau antrian diubah dari tab lain
+        // Event 'storage' otomatis terpanggil oleh browser saat tab lain mengubah localStorage
+        // (misalnya pasien baru daftar antrian di tab sebelah, atau dokter diedit di dokter.html)
         window.addEventListener('storage', (e) => {
           if (e.key === 'data_dokter' || e.key === 'data_dashboard') {
             data = DB.getDashboard();

@@ -920,7 +920,8 @@
 
     <script src="assets/js/db.js"></script>
     <script>
-        // 1. Proteksi akses
+        // 1. Proteksi akses: cek apakah user sudah login di localStorage ('user_aktif').
+        // Jika belum login -> kembalikan ke login.html; jika login sebagai admin -> arahkan ke panel admin.
         const activeUser = JSON.parse(localStorage.getItem('user_aktif') || 'null');
         if (!activeUser) {
             window.location.href = 'login.html';
@@ -994,11 +995,13 @@
                 document.getElementById('ticket-no').textContent = myQueue.no;
                 document.getElementById('ticket-poli').textContent = myQueue.poli;
 
+                // Hitung berapa orang yang antri di depan user ini (slice mengambil data sebelum posisi saya)
                 const posisiSaya = daftarAntrian.findIndex(p => p.no === myQueue.no);
                 let diDepan = 0;
                 if (posisiSaya > 0) {
                     diDepan = daftarAntrian.slice(0, posisiSaya).filter(p => p.status === 'Menunggu' || p.status === 'Hadir').length;
                 }
+                // Asumsi rata-rata 1 pasien diperiksa selama 15 menit
                 const estText = diDepan === 0 ? 'Segera Dipanggil' : `±${diDepan * 15} Menit`;
 
                 document.getElementById('stat-didepan').textContent = diDepan;
@@ -1140,7 +1143,9 @@
             });
         }
 
-        // Download Tiket Antrian Online dalam bentuk gambar PNG (siap ditunjukkan di HP)
+        // Download Tiket Antrian Online dalam bentuk gambar PNG (siap ditunjukkan di HP).
+        // Caranya: membuat elemen <canvas> di memori (tidak tampil di layar), menggambar desain kartu tiket
+        // dengan API Canvas 2D (fillRect, fillText), lalu mengonversinya jadi file PNG lewat toDataURL().
         function downloadTiket() {
             if (!myQueue) {
                 showToast('Ambil nomor antrian terlebih dahulu.', 'error');
@@ -1151,7 +1156,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = 640;
             canvas.height = 420;
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d'); // konteks 2D untuk menggambar kotak, garis, & teks
 
             // Latar kartu putih + bingkai teal
             ctx.fillStyle = '#ffffff';
@@ -1200,7 +1205,7 @@
             ctx.textAlign = 'center';
             ctx.fillText('Tunjukkan tiket ini ke bagian administrasi saat tiba di klinik untuk klaim hadir.', 320, 403);
 
-            // Unduh sebagai PNG
+            // Buat link <a> sementara berisi data gambar PNG lalu klik otomatis agar browser mengunduhnya
             const link = document.createElement('a');
             link.download = `tiket-antrian-${myQueue.no}.png`;
             link.href = canvas.toDataURL('image/png');

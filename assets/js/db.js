@@ -3,7 +3,10 @@
 // Semua halaman (Admin & Pasien) membaca dan mengubah data dari 1 titik ini.
 // ============================================================
 
+// Pola IIFE (() => { ... })() dipakai agar variabel KEYS & DEFAULTS bersifat privat
+// dan yang bisa diakses dari luar hanya fungsi-fungsi yang di-return di bagian bawah.
 const DB = (() => {
+  // Nama kunci penyimpanan di localStorage browser (ibarat nama tabel di MySQL)
   const KEYS = {
     users: 'users_klinik',
     dokter: 'data_dokter',
@@ -38,25 +41,29 @@ const DB = (() => {
     ]
   };
 
+  // Membuat salinan objek baru agar data asli di DEFAULTS tidak ikut berubah saat diedit
   function salin(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
 
+  // Menentukan huruf awalan nomor antrian berdasarkan poli (A=Umum, B=Gigi, C=K3)
   function kodePoli(poli) {
     if (poli === 'Poli Gigi') return 'B';
     if (poli === 'Pemeriksaan K3') return 'C';
     return 'A';
   }
 
-  // Ambil seluruh isi tabel (seperti SELECT * FROM tabel)
+  // Ambil seluruh isi tabel dari localStorage (seperti SELECT * FROM tabel).
+  // Jika browser belum punya data, otomatis isi dengan data awal dari DEFAULTS.
   function get(tabel) {
     const key = KEYS[tabel];
     if (!key) return [];
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
+        // JSON.parse mengubah teks JSON dari localStorage kembali menjadi array/objek JS
         const parsed = JSON.parse(raw);
-        // Pastikan akun demo admin & arga selalu tersedia di tabel users
+        // Pastikan akun demo admin & arga selalu ada meskipun browser sudah pernah menyimpan data lama
         if (tabel === 'users' && Array.isArray(parsed)) {
           let berubah = false;
           DEFAULTS.users.forEach(def => {
@@ -72,6 +79,7 @@ const DB = (() => {
     } catch (e) { }
 
     const awal = salin(DEFAULTS[tabel] || []);
+    // JSON.stringify mengubah array/objek JS menjadi teks agar bisa disimpan di localStorage
     localStorage.setItem(key, JSON.stringify(awal));
     return awal;
   }
@@ -105,6 +113,7 @@ const DB = (() => {
       localStorage.setItem(KEYS.dashboard, JSON.stringify(data));
     }
 
+    // Jika tanggal sudah berganti hari, reset antrian harian & nomor urut kembali ke 0
     if (data.tanggal !== hari) {
       data.tanggal = hari;
       data.hariIni = 0;
@@ -121,10 +130,12 @@ const DB = (() => {
     localStorage.setItem(KEYS.dashboard, JSON.stringify(data));
   }
 
-  // Tambah antrian baru (dipakai baik oleh Admin maupun Pasien)
+  // Tambah antrian baru (dipakai baik oleh Admin di main.html maupun Pasien di dashboard-user.html)
+  // Otomatis membuat nomor urut (A1, B1, C1) dan mendaftarkan nama ke tabel pasien jika belum ada.
   function tambahAntrian({ nama, poli, keluhan = '', telp = '-' }) {
     const dash = getDashboard();
     const kode = kodePoli(poli);
+    // Counter menyimpan nomor terakhir per poli supaya nomor antrian tidak bentrok
     dash.counter[kode] = (dash.counter[kode] || 0) + 1;
     const no = kode + dash.counter[kode];
 
@@ -160,7 +171,8 @@ const DB = (() => {
     return item;
   }
 
-  // Klaim tiket online pasien oleh admin (menandai pasien sudah datang di klinik)
+  // Klaim tiket online pasien oleh admin (menandai pasien sudah datang di klinik).
+  // Mengembalikan objek { ok: true/false, pesan } agar halaman pemanggil bisa menampilkan notif.
   function klaimTiket(nomor) {
     const kodeCari = String(nomor || '').trim().toUpperCase();
     if (!kodeCari) return { ok: false, pesan: 'Masukkan nomor tiket terlebih dahulu.' };
@@ -173,6 +185,7 @@ const DB = (() => {
     target.hadir = true;
     target.status = 'Hadir';
     saveDashboard(dash);
+    // Simpan status khusus per nomor tiket agar halaman pasien (dashboard-user.html) langsung tahu tiketnya sudah diklaim
     localStorage.setItem('status_antrian_' + target.no.toLowerCase(), 'hadir');
     return { ok: true, pesan: `Tiket ${target.no} atas nama ${target.nama} berhasil diklaim (Sudah Datang).`, data: target };
   }
