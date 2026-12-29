@@ -1,9 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Klinik Pratama UFA Medika K3</title>
+  <script>
+    const u = JSON.parse(localStorage.getItem('user_aktif'));
+    if (!u || u.username !== 'admin') location.replace('../login.html');
+  </script>
   <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
   <style>
     .layout-admin {
@@ -45,6 +50,7 @@
     }
   </style>
 </head>
+
 <body class="m-0">
 
   <div class="layout-admin">
@@ -53,4 +59,5 @@
   </div>
 
 </body>
+
 </html>

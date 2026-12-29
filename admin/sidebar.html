@@ -1,12 +1,14 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sidebar</title>
   <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <style>
     body {
       margin: 0;
@@ -177,6 +179,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <aside class="sidebar" id="sidebar">
@@ -219,7 +222,8 @@
         <i class="bi bi-info-circle-fill"></i>
         <span class="teks-sidebar">About Us</span>
       </a>
-      <a href="../login.html" target="_top" title="Logout" class="menu-btn btn-logout">
+      <a href="../login.html" target="_top" onclick="localStorage.removeItem('user_aktif')" title="Logout"
+        class="menu-btn btn-logout">
         <i class="bi bi-box-arrow-right"></i>
         <span class="teks-sidebar">Logout</span>
       </a>
@@ -274,4 +278,5 @@
     });
   </script>
 </body>
+
 </html>

@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Pasien - Klinik UFA Medika K3</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary: #0b6b63;
+            --primary-dark: #084f49;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --danger: #dc2626;
+            --info: #0284c7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--primary);
+            color: #fff;
+            padding: 0 5%;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: #fff;
+            border-bottom-color: #fff;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .btn-profile {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-logout {
+            background-color: var(--accent);
+            color: #111827;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-logout:hover {
+            background-color: var(--accent-hover);
+            color: #fff;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1120px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        .greeting {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        /* Hero Queue Card */
+        .card {
+            background: var(--card);
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 22px;
+            border: 1px solid var(--border);
+        }
+
+        .queue-hero {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 28px 20px;
+        }
+
+        .queue-label {
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .queue-number {
+            font-size: 3.4rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 4px 0;
+            letter-spacing: 1px;
+        }
+
+        .queue-sub {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .estimate-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ecfdf5;
+            color: var(--primary-dark);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-print {
+            background: var(--info);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-cancel {
+            background: #fff;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background: #fef2f2;
+        }
+
+        /* Stats Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 18px;
+        }
+
+        .stat-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* Quick Menu Features */
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .quick-item {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: transform 0.15s, border-color 0.15s;
+            text-align: left;
+        }
+
+        .quick-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .quick-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            background: #e6f4f2;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            flex-shrink: 0;
+        }
+
+        .quick-text strong {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--text);
+        }
+
+        .quick-text span {
+            font-size: 0.75rem;
+            color: var(--muted);
+        }
+
+        /* Main 2 Columns */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 11px 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .badge-wait {
+            background: #facc15;
+            color: #111827;
+        }
+
+        .badge-check {
+            background: #16a34a;
+            color: #fff;
+        }
+
+        .badge-done {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 16px;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #fff;
+            width: 100%;
+            max-width: 560px;
+            border-radius: 12px;
+            padding: 22px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: var(--muted);
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Ticket Print Area */
+        #print-ticket {
+            display: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+
+            #print-ticket,
+            #print-ticket * {
+                visibility: visible;
+            }
+
+            #print-ticket {
+                display: block;
+                position: fixed;
+                inset: 0;
+                padding: 40px;
+                text-align: center;
+                border: 2px dashed #111;
+            }
+        }
+
+        @media (max-width: 960px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .quick-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html" class="brand">Klinik UFA Medika K3</a>
+            <ul class="nav-links">
+                <li><a class="active" onclick="closeAllModals()">Dashboard</a></li>
+                <li><a onclick="openModal('modal-dokter')">Cari Dokter</a></li>
+                <li><a onclick="openModal('modal-rekam-medis')">Riwayat Rekam Medis</a></li>
+                <li><a onclick="openModal('modal-kunjungan')">Riwayat Kunjungan</a></li>
+            </ul>
+        </div>
+        <div class="nav-right">
+            <button class="btn-profile" onclick="openModal('modal-profil')">
+                <i class="bi bi-person-circle"></i> <span id="nav-user">Profil: zwa</span>
+            </button>
+            <button class="btn-logout" onclick="logout()">Keluar</button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <h1 class="greeting">Halo, <span id="greet-name">zwa</span></h1>
+
+        <!-- Nomor Antrian + Estimasi + Cetak Tiket -->
+        <section class="card queue-hero">
+            <div class="queue-label">Nomor antrian kamu</div>
+            <div class="queue-number" id="queue-no">PK256</div>
+            <div class="queue-sub" id="queue-poli">Poli Gigi • Menunggu</div>
+            <div class="estimate-badge">
+                <i class="bi bi-clock"></i> Estimasi Tunggu: <span id="estimasi-text">±15 Menit</span>
+            </div>
+            <div class="hero-actions">
+                <button class="btn-print" onclick="cetakTiket()">
+                    <i class="bi bi-printer"></i> Cetak Tiket
+                </button>
+                <button class="btn-cancel" onclick="batalkanAntrian()">Batalkan Antrian</button>
+            </div>
+        </section>
+
+        <!-- Stats Row -->
+        <section class="stats-grid">
+            <div class="card stat-card">
+                <div class="stat-val">PK255</div>
+                <div class="stat-label">Sedang diperiksa</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-val">1</div>
+                <div class="stat-label">Menunggu di depanmu</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-val">±15 Menit</div>
+                <div class="stat-label">Estimasi Tunggu</div>
+            </div>
+            <div class="card stat-card">
+                <div class="stat-val">3</div>
+                <div class="stat-label">Dokter aktif</div>
+            </div>
+        </section>
+
+        <!-- Fitur & Menu Utama -->
+        <div class="section-title">Fitur &amp; Menu Utama</div>
+        <section class="quick-grid">
+            <button class="quick-item" onclick="openModal('modal-dokter')">
+                <div class="quick-icon"><i class="bi bi-search"></i></div>
+                <div class="quick-text">
+                    <strong>Cari Dokter</strong>
+                    <span>Cari &amp; cek jadwal</span>
+                </div>
+            </button>
+            <button class="quick-item" onclick="openModal('modal-rekam-medis')">
+                <div class="quick-icon"><i class="bi bi-file-medical"></i></div>
+                <div class="quick-text">
+                    <strong>Rekam Medis</strong>
+                    <span>Diagnosa &amp; obat</span>
+                </div>
+            </button>
+            <button class="quick-item" onclick="openModal('modal-kunjungan')">
+                <div class="quick-icon"><i class="bi bi-clock-history"></i></div>
+                <div class="quick-text">
+                    <strong>Riwayat Kunjungan</strong>
+                    <span>Log berobat</span>
+                </div>
+            </button>
+            <button class="quick-item" onclick="openModal('modal-profil')">
+                <div class="quick-icon"><i class="bi bi-person-lines-fill"></i></div>
+                <div class="quick-text">
+                    <strong>Profil Saya</strong>
+                    <span>Data pasien</span>
+                </div>
+            </button>
+            <button class="quick-item" onclick="cetakTiket()">
+                <div class="quick-icon"><i class="bi bi-printer"></i></div>
+                <div class="quick-text">
+                    <strong>Cetak Tiket</strong>
+                    <span>Tiket antrian</span>
+                </div>
+            </button>
+        </section>
+
+        <!-- Tabel Antrian & Jadwal -->
+        <section class="main-grid">
+            <div class="card">
+                <h3>Antrian Hari Ini</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Poli</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>PK003</td>
+                            <td>Poli Umum</td>
+                            <td><span class="badge badge-wait">Menunggu</span></td>
+                        </tr>
+                        <tr>
+                            <td>PK255</td>
+                            <td>Poli Umum</td>
+                            <td><span class="badge badge-check">Periksa</span></td>
+                        </tr>
+                        <tr>
+                            <td>PK256</td>
+                            <td>Poli Gigi</td>
+                            <td><span class="badge badge-wait">Menunggu</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="stack">
+                <div class="card">
+                    <h3>Jadwal Dokter</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Dokter</th>
+                                <th>Hari</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>dr. Tirta Mandira H.</td>
+                                <td>Senin - Rabu</td>
+                            </tr>
+                            <tr>
+                                <td>drg. Lestari Putri</td>
+                                <td>Selasa - Kamis</td>
+                            </tr>
+                            <tr>
+                                <td>dr. Ahmad Fauzi</td>
+                                <td>Kamis - Sabtu</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>Info Klinik</h3>
+                    <p style="font-size:0.9rem; margin-top:6px;">Jl. Margonda Raya No. 123, Beji, Depok</p>
+                    <p style="font-size:0.9rem;">Poli Umum: 08.00 - 22.00 WIB</p>
+                    <p style="font-size:0.9rem; font-weight:700; color:var(--primary); margin-top:4px;">IGD buka 24 jam
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Area Cetak Tiket (Muncul saat Print) -->
+    <div id="print-ticket">
+        <h2>Klinik UFA Medika K3</h2>
+        <p>Jl. Margonda Raya No. 123, Beji, Depok</p>
+        <hr style="margin: 16px 0;" />
+        <p>Nomor Antrian Pasien</p>
+        <h1 style="font-size: 4rem; margin: 10px 0;">PK256</h1>
+        <p><strong>Poli Gigi</strong> | Estimasi Tunggu: ±15 Menit</p>
+        <p id="print-date" style="margin-top: 12px; font-size: 0.9rem;"></p>
+        <p style="margin-top: 16px;">Harap tunggu di ruang tunggu sesuai panggilan.</p>
+    </div>
+
+    <!-- Modal Cari Dokter -->
+    <div class="modal-overlay" id="modal-dokter">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Cari Dokter</h3>
+                <button class="close-btn" onclick="closeModal('modal-dokter')">&times;</button>
+            </div>
+            <input type="text" class="search-input" id="search-dokter" placeholder="Cari nama dokter atau poli..."
+                onkeyup="filterDokter()" />
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama Dokter</th>
+                        <th>Poli</th>
+                        <th>Jadwal</th>
+                    </tr>
+                </thead>
+                <tbody id="dokter-list">
+                    <tr>
+                        <td>dr. Tirta Mandira H.</td>
+                        <td>Poli Umum</td>
+                        <td>Senin - Rabu</td>
+                    </tr>
+                    <tr>
+                        <td>drg. Lestari Putri</td>
+                        <td>Poli Gigi</td>
+                        <td>Selasa - Kamis</td>
+                    </tr>
+                    <tr>
+                        <td>dr. Ahmad Fauzi</td>
+                        <td>Poli Umum</td>
+                        <td>Kamis - Sabtu</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat Rekam Medis -->
+    <div class="modal-overlay" id="modal-rekam-medis">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Riwayat Rekam Medis</h3>
+                <button class="close-btn" onclick="closeModal('modal-rekam-medis')">&times;</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Diagnosa</th>
+                        <th>Resep Obat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>12 Des 2026</td>
+                        <td>Demam &amp; Flu Ringan</td>
+                        <td>Paracetamol 500mg, Vitamin C</td>
+                    </tr>
+                    <tr>
+                        <td>04 Nov 2026</td>
+                        <td>Kontrol Karang Gigi</td>
+                        <td>Obat Kumur Antiseptik</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Riwayat Kunjungan -->
+    <div class="modal-overlay" id="modal-kunjungan">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Riwayat Kunjungan</h3>
+                <button class="close-btn" onclick="closeModal('modal-kunjungan')">&times;</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Poli</th>
+                        <th>Dokter</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>12 Des 2026</td>
+                        <td>Poli Umum</td>
+                        <td>dr. Tirta Mandira H.</td>
+                        <td><span class="badge badge-done">Selesai</span></td>
+                    </tr>
+                    <tr>
+                        <td>04 Nov 2026</td>
+                        <td>Poli Gigi</td>
+                        <td>drg. Lestari Putri</td>
+                        <td><span class="badge badge-done">Selesai</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Profil -->
+    <div class="modal-overlay" id="modal-profil">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Profil Pasien</h3>
+                <button class="close-btn" onclick="closeModal('modal-profil')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" id="prof-nama" value="zwa" />
+            </div>
+            <div class="form-group">
+                <label>No. Rekam Medis</label>
+                <input type="text" value="RM-2026-0042" readonly style="background:#f3f4f6;" />
+            </div>
+            <div class="form-group">
+                <label>No. Telepon</label>
+                <input type="text" id="prof-telp" value="0812-3456-7890" />
+            </div>
+            <button class="btn-primary" onclick="simpanProfil()">Simpan Perubahan</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Proteksi akses (guard login): jika belum login, arahkan ke login.html
+        const activeUser = JSON.parse(localStorage.getItem('user_aktif') || 'null');
+        if (!activeUser) {
+            window.location.href = 'login.html';
+        } else {
+            document.getElementById('greet-name').textContent = activeUser.nama;
+            document.getElementById('nav-user').textContent = 'Profil: ' + activeUser.nama;
+            document.getElementById('prof-nama').value = activeUser.nama;
+            if (activeUser.telp) {
+                document.getElementById('prof-telp').value = activeUser.telp;
+            }
+        }
+
+        // 2. Mengecek status antrian yang tersimpan di localStorage
+        const statusTersimpan = localStorage.getItem('status_antrian_pk256');
+        if (statusTersimpan === 'batal') {
+            terapkanStatusBatal();
+        }
+
+        function terapkanStatusBatal() {
+            document.getElementById('queue-poli').textContent = 'Poli Gigi • Dibatalkan';
+            document.getElementById('estimasi-text').textContent = '-';
+            // Update juga badge PK256 di tabel Antrian Hari Ini
+            document.querySelectorAll('table tbody tr').forEach(row => {
+                if (row.cells[0] && row.cells[0].textContent.trim() === 'PK256') {
+                    row.cells[2].innerHTML = '<span class="badge" style="background:#fee2e2;color:#dc2626;">Dibatalkan</span>';
+                }
+            });
+        }
+
+        function openModal(id) {
+            closeAllModals();
+            document.getElementById(id).classList.add('show');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('show');
+        }
+
+        function closeAllModals() {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('show'));
+        }
+
+        function filterDokter() {
+            const q = document.getElementById('search-dokter').value.toLowerCase();
+            document.querySelectorAll('#dokter-list tr').forEach(row => {
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        }
+
+        function cetakTiket() {
+            document.getElementById('print-date').textContent = 'Dicetak pada: ' + new Date().toLocaleString('id-ID');
+            window.print();
+        }
+
+        function batalkanAntrian() {
+            if (localStorage.getItem('status_antrian_pk256') === 'batal') {
+                alert('Antrian PK256 sudah dibatalkan sebelumnya.');
+                return;
+            }
+            if (confirm('Yakin ingin membatalkan antrian PK256?')) {
+                localStorage.setItem('status_antrian_pk256', 'batal');
+                terapkanStatusBatal();
+            }
+        }
+
+        // 3. Menyimpan perubahan profil permanen ke localStorage
+        function simpanProfil() {
+            const namaBaru = document.getElementById('prof-nama').value.trim();
+            const telpBaru = document.getElementById('prof-telp').value.trim();
+
+            if (!namaBaru) {
+                alert('Nama tidak boleh kosong.');
+                return;
+            }
+
+            if (activeUser) {
+                activeUser.nama = namaBaru;
+                activeUser.telp = telpBaru;
+                localStorage.setItem('user_aktif', JSON.stringify(activeUser));
+
+                // Update juga di daftar users_klinik agar konsisten saat login ulang
+                const users = JSON.parse(localStorage.getItem('users_klinik') || '[]');
+                const idx = users.findIndex(u => u.username === activeUser.username);
+                if (idx !== -1) {
+                    users[idx].nama = namaBaru;
+                    users[idx].telp = telpBaru;
+                    localStorage.setItem('users_klinik', JSON.stringify(users));
+                }
+            }
+
+            document.getElementById('greet-name').textContent = namaBaru;
+            document.getElementById('nav-user').textContent = 'Profil: ' + namaBaru;
+            alert('Profil berhasil diperbarui dan tersimpan.');
+            closeModal('modal-profil');
+        }
+
+        function logout() {
+            localStorage.removeItem('user_aktif');
+            window.location.href = 'login.html';
+        }
+
+        function logout() {
+            localStorage.removeItem('user_aktif');
+            window.location.href = 'login.html';
+        }
+
+        // === TEMPEL KODE BARUNYA DI SINI ===
+        function terapkanStatus(status) {
+            const heroSub = document.getElementById('queue-poli');
+            const estimasi = document.getElementById('estimasi-text');
+            const actions = document.querySelector('.hero-actions');
+
+            if (status === 'periksa') {
+                heroSub.textContent = 'Poli Gigi • Sedang Diperiksa';
+                estimasi.textContent = 'Silakan Masuk ke Ruang Periksa';
+            } else if (status === 'selesai') {
+                heroSub.textContent = 'Poli Gigi • Selesai Berobat';
+                estimasi.textContent = 'Terima kasih telah berkunjung';
+                actions.innerHTML = `
+                    <button class="btn-print" onclick="openModal('modal-rekam-medis')">
+                        <i class="bi bi-file-medical"></i> Lihat Resep &amp; Rekam Medis
+                    </button>
+                    <button class="btn-primary" onclick="ambilAntrianBaru()">
+                        <i class="bi bi-plus-circle"></i> Ambil Antrian Baru
+                    </button>
+                `;
+                document.querySelectorAll('table tbody tr').forEach(row => {
+                    if (row.cells[0] && row.cells[0].textContent.trim() === 'PK256') {
+                        row.cells[2].innerHTML = '<span class="badge badge-done">Selesai</span>';
+                    }
+                });
+            }
+        }
+
+        function ambilAntrianBaru() {
+            localStorage.removeItem('status_antrian_pk256');
+            location.reload();
+        }
+
+        // Cek status saat halaman dibuka & dengarkan perubahan dari tab Admin
+        const st = localStorage.getItem('status_antrian_pk256');
+        if (st === 'periksa' || st === 'selesai') terapkanStatus(st);
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'status_antrian_pk256' && e.newValue) {
+                terapkanStatus(e.newValue);
+            }
+        });
+    </script>
+</body>
+
+</html>
+</script>
+</body>
+
+</html>

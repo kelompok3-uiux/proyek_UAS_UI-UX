@@ -65,7 +65,7 @@ if (formLogin) {
       // Simpan status login
       localStorage.setItem('user_aktif', JSON.stringify(userCocok));
       alertError.classList.add('d-none');
-      window.location.href = 'admin/dashboard.html';
+      window.location.href = userCocok.username === 'admin' ? 'admin/dashboard.html' : 'dashboard-user.html';
     } else {
       alertError.classList.remove('d-none');
     }

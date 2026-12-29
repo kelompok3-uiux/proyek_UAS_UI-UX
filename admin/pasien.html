@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pasien - Klinik Pratama UFA Medika K3</title>
+    <link rel="stylesheet" href="../assets/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../assets/bootstrap-icons/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../assets/css/tema.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inria+Serif&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-mint min-vh-100 p-2 p-md-4">
+
+    <div class="card-luar rounded-3 p-2 p-md-3">
+        <div class="bg-white border rounded-3 shadow-sm p-3 p-md-4">
+
+            <!-- Judul, cari, & tombol tambah -->
+            <div
+                class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3 mb-md-4">
+                <h2 class="font-judul m-0 fs-3 fs-md-2">Data Pasien</h2>
+                <div class="d-flex flex-column flex-sm-row gap-2 w-100 w-md-auto" style="max-width: 420px;">
+                    <input type="text" id="cari" class="form-control" placeholder="Cari ID, nama, atau no. HP...">
+                    <button type="button" class="btn btn-primary text-nowrap" onclick="bukaTambah()">
+                        <i class="bi bi-plus-lg"></i> Tambah Pasien
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tampilan Tabel (Tablet & Laptop) -->
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-bordered table-hover align-middle text-center mb-0">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th style="width: 120px;">Aksi</th>
+                            <th>ID Pasien</th>
+                            <th>Nama Lengkap</th>
+                            <th>Jenis Kelamin</th>
+                            <th>No. HP</th>
+                            <th>Alamat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelPasien"></tbody>
+                </table>
+            </div>
+
+            <!-- Tampilan Kartu (Khusus HP) -->
+            <div id="kartuPasien" class="d-md-none d-flex flex-column gap-3"></div>
+
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Pasien -->
+    <div class="modal fade" id="modalPasien" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <form id="formPasien">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title font-judul" id="judulModal">Tambah Pasien</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editIndex">
+
+                        <div class="mb-3">
+                            <label class="form-label">ID Pasien</label>
+                            <input type="text" id="idPasien" class="form-control" placeholder="Contoh: P-004" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nama Lengkap</label>
+                            <input type="text" id="nama" class="form-control" placeholder="Contoh: Budi Santoso"
+                                required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Jenis Kelamin</label>
+                            <select id="jk" class="form-select">
+                                <option value="Laki-laki">Laki-laki</option>
+                                <option value="Perempuan">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">No. HP</label>
+                            <input type="tel" id="hp" class="form-control" placeholder="Contoh: 0812-3456-7890"
+                                required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Alamat</label>
+                            <textarea id="alamat" class="form-control" rows="2"
+                                placeholder="Contoh: Jl. Margonda Raya, Depok" required></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data awal pasien yang nyambung dengan ID Pasien di rekam-medis.html
+        const dataAwal = [
+            { id: 'P-001', nama: 'Budi Santoso', jk: 'Laki-laki', hp: '0812-3344-5566', alamat: 'Jl. Margonda Raya No. 45, Depok' },
+            { id: 'P-002', nama: 'Siti Aminah', jk: 'Perempuan', hp: '0856-7788-9900', alamat: 'Jl. Arif Rahman Hakim No. 12, Depok' },
+            { id: 'P-003', nama: 'Agus Pratama', jk: 'Laki-laki', hp: '0813-2211-4433', alamat: 'Beji Timur, Kota Depok' }
+        ];
+
+        let daftarPasien = JSON.parse(localStorage.getItem('data_pasien')) || dataAwal;
+        const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPasien'));
+
+        function simpanLocal() {
+            localStorage.setItem('data_pasien', JSON.stringify(daftarPasien));
+        }
+
+        function tampilkanTabel() {
+            const keyword = document.getElementById('cari').value.toLowerCase();
+            const tbody = document.getElementById('tabelPasien');
+            const kartu = document.getElementById('kartuPasien');
+            tbody.innerHTML = '';
+            kartu.innerHTML = '';
+
+            daftarPasien.forEach((p, i) => {
+                const cocok = p.id.toLowerCase().includes(keyword) ||
+                    p.nama.toLowerCase().includes(keyword) ||
+                    p.hp.toLowerCase().includes(keyword);
+                if (!cocok) return;
+
+                const badge = p.jk === 'Laki-laki' ? 'bg-primary' : 'bg-info text-dark';
+
+                tbody.innerHTML += `
+          <tr>
+            <td class="text-nowrap">
+              <button class="btn btn-sm btn-primary me-1" onclick="bukaEdit(${i})">Edit</button>
+              <button class="btn btn-sm btn-danger" onclick="hapusPasien(${i})">Del</button>
+            </td>
+            <td>${p.id}</td>
+            <td class="text-start">${p.nama}</td>
+            <td><span class="badge ${badge}">${p.jk}</span></td>
+            <td>${p.hp}</td>
+            <td class="text-start">${p.alamat}</td>
+          </tr>
+        `;
+
+                kartu.innerHTML += `
+          <div class="border rounded-3 p-3 bg-light">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <div class="fw-bold">${p.nama}</div>
+                <small class="text-muted">${p.id}</small>
+              </div>
+              <span class="badge ${badge}">${p.jk}</span>
+            </div>
+            <div class="small mb-1"><i class="bi bi-telephone me-1 text-teal"></i> ${p.hp}</div>
+            <div class="small mb-3"><i class="bi bi-geo-alt me-1 text-teal"></i> ${p.alamat}</div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-primary flex-fill" onclick="bukaEdit(${i})">
+                <i class="bi bi-pencil-square"></i> Edit
+              </button>
+              <button class="btn btn-sm btn-danger flex-fill" onclick="hapusPasien(${i})">
+                <i class="bi bi-trash"></i> Hapus
+              </button>
+            </div>
+          </div>
+        `;
+            });
+
+            if (!tbody.innerHTML) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-muted py-3">Data pasien tidak ditemukan.</td></tr>';
+                kartu.innerHTML = '<div class="text-center text-muted py-3">Data pasien tidak ditemukan.</div>';
+            }
+        }
+
+        function bukaTambah() {
+            document.getElementById('judulModal').textContent = 'Tambah Pasien';
+            document.getElementById('formPasien').reset();
+            document.getElementById('editIndex').value = '';
+            modal.show();
+        }
+
+        function bukaEdit(i) {
+            const p = daftarPasien[i];
+            document.getElementById('judulModal').textContent = 'Edit Pasien';
+            document.getElementById('editIndex').value = i;
+            document.getElementById('idPasien').value = p.id;
+            document.getElementById('nama').value = p.nama;
+            document.getElementById('jk').value = p.jk;
+            document.getElementById('hp').value = p.hp;
+            document.getElementById('alamat').value = p.alamat;
+            modal.show();
+        }
+
+        function hapusPasien(i) {
+            if (confirm('Hapus data pasien ' + daftarPasien[i].nama + '?')) {
+                daftarPasien.splice(i, 1);
+                simpanLocal();
+                tampilkanTabel();
+            }
+        }
+
+        document.getElementById('formPasien').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const pasienBaru = {
+                id: document.getElementById('idPasien').value.trim(),
+                nama: document.getElementById('nama').value.trim(),
+                jk: document.getElementById('jk').value,
+                hp: document.getElementById('hp').value.trim(),
+                alamat: document.getElementById('alamat').value.trim()
+            };
+
+            const index = document.getElementById('editIndex').value;
+            if (index === '') daftarPasien.push(pasienBaru);
+            else daftarPasien[index] = pasienBaru;
+
+            simpanLocal();
+            tampilkanTabel();
+            modal.hide();
+        });
+
+        document.getElementById('cari').addEventListener('input', tampilkanTabel);
+        tampilkanTabel();
+    </script>
+</body>
+
+</html>
