@@ -553,6 +553,58 @@
         .btn-danger-solid:hover {
             background: #b91c1c;
         }
+
+        /* Toast Notification */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-msg {
+            background: #ffffff;
+            color: #1f2937;
+            padding: 12px 18px;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            min-width: 250px;
+            animation: toastSlideIn 0.3s ease;
+        }
+
+        .toast-msg.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast-msg i {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .toast-msg.error i {
+            color: var(--danger);
+        }
+
+        @keyframes toastSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
     </style>
 </head>
 
@@ -836,6 +888,8 @@
         </div>
     </div>
 
+
+
     <script>
         // 1. Proteksi akses
         const activeUser = JSON.parse(localStorage.getItem('user_aktif') || 'null');
@@ -1083,11 +1137,24 @@
             localStorage.removeItem(STATUS_KEY);
             location.reload();
         }
+        function showToast(pesan, tipe = 'success') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'toast-msg' + (tipe === 'error' ? ' error' : '');
+            const icon = tipe === 'error' ? 'bi-exclamation-circle-fill' : 'bi-check-circle-fill';
+            el.innerHTML = `<i class="bi ${icon}"></i><span>${pesan}</span>`;
+            container.appendChild(el);
 
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
         function simpanProfil() {
             const namaBaru = document.getElementById('prof-nama').value.trim();
             const telpBaru = document.getElementById('prof-telp').value.trim();
-            if (!namaBaru) return alert('Nama tidak boleh kosong.');
+            if (!namaBaru) return showToast('Nama lengkap tidak boleh kosong.', 'error');
 
             if (activeUser) {
                 activeUser.nama = namaBaru;
@@ -1104,7 +1171,7 @@
             }
             document.getElementById('greet-name').textContent = namaBaru;
             document.getElementById('nav-user').textContent = 'Profil: ' + namaBaru;
-            alert('Profil berhasil diperbarui dan tersimpan.');
+            showToast('Profil berhasil diperbarui dan tersimpan.');
             closeModal('modal-profil');
         }
 
