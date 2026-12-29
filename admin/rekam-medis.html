@@ -838,6 +838,7 @@
 
   <div class="toasts" id="toasts"></div>
 
+  <script src="../assets/js/db.js"></script>
   <script>
     const KEY = "rekamMedis";
     const $ = (id) => document.getElementById(id);
@@ -848,18 +849,9 @@
 
     /* ---------- Data ---------- */
     function getData() {
-      let data = JSON.parse(localStorage.getItem(KEY));
-      if (!data) {
-        data = [
-          { id: "RM-001", idPasien: "P-001", nama: "Budi Santoso", dokter: "dr. Andi Wijaya", diagnosa: "Demam dan flu", tanggal: "2026-12-01" },
-          { id: "RM-002", idPasien: "P-002", nama: "Siti Aminah", dokter: "dr. Rina Putri", diagnosa: "Hipertensi ringan", tanggal: "2026-12-03" },
-          { id: "RM-003", idPasien: "P-003", nama: "Agus Pratama", dokter: "dr. Andi Wijaya", diagnosa: "Gastritis", tanggal: "2026-12-10" }
-        ];
-        localStorage.setItem(KEY, JSON.stringify(data));
-      }
-      return data;
+      return DB.get("rekam_medis");
     }
-    const saveData = (d) => localStorage.setItem(KEY, JSON.stringify(d));
+    const saveData = (d) => DB.save("rekam_medis", d);
 
     /* ---------- Helper ---------- */
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

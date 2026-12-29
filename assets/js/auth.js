@@ -1,14 +1,11 @@
-// Ambil daftar akun dari localStorage (jika belum ada, buat akun default admin)
+// Ambil daftar akun dari pusat data (db.js) — sudah termasuk admin/123456 & arga/321
 function getUsers() {
+  if (typeof DB !== 'undefined') return DB.get('users');
   const data = localStorage.getItem('users_klinik');
-  if (!data) {
-    const defaultUsers = [
-      { nama: 'Administrator', username: 'admin', password: '123456' }
-    ];
-    localStorage.setItem('users_klinik', JSON.stringify(defaultUsers));
-    return defaultUsers;
-  }
-  return JSON.parse(data);
+  return data ? JSON.parse(data) : [
+    { nama: 'Administrator', username: 'admin', password: '123456', role: 'admin' },
+    { nama: 'Arga Pratama', username: 'arga', password: '321', telp: '0812-9988-7766', role: 'pasien' }
+  ];
 }
 
 const formRegister = document.getElementById('formRegister');
@@ -36,8 +33,9 @@ if (formRegister) {
       return;
     }
 
-    users.push({ nama, username, password });
-    localStorage.setItem('users_klinik', JSON.stringify(users));
+    users.push({ nama, username, password, role: 'pasien' });
+    if (typeof DB !== 'undefined') DB.save('users', users);
+    else localStorage.setItem('users_klinik', JSON.stringify(users));
 
     alertBox.className = 'alert alert-success py-2 small';
     alertBox.textContent = 'Akun berhasil dibuat! Mengalihkan ke halaman login...';

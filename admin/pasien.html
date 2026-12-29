@@ -100,19 +100,13 @@
     </div>
 
     <script src="../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/db.js"></script>
     <script>
-        // Data awal pasien yang nyambung dengan ID Pasien di rekam-medis.html
-        const dataAwal = [
-            { id: 'P-001', nama: 'Budi Santoso', jk: 'Laki-laki', hp: '0812-3344-5566', alamat: 'Jl. Margonda Raya No. 45, Depok' },
-            { id: 'P-002', nama: 'Siti Aminah', jk: 'Perempuan', hp: '0856-7788-9900', alamat: 'Jl. Arif Rahman Hakim No. 12, Depok' },
-            { id: 'P-003', nama: 'Agus Pratama', jk: 'Laki-laki', hp: '0813-2211-4433', alamat: 'Beji Timur, Kota Depok' }
-        ];
-
-        let daftarPasien = JSON.parse(localStorage.getItem('data_pasien')) || dataAwal;
+        let daftarPasien = DB.get('pasien');
         const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalPasien'));
 
         function simpanLocal() {
-            localStorage.setItem('data_pasien', JSON.stringify(daftarPasien));
+            DB.save('pasien', daftarPasien);
         }
 
         function tampilkanTabel() {

@@ -86,7 +86,7 @@
       <div class="col-12 col-xl-8">
         <div class="bg-white rounded-3 shadow-sm p-3 h-100">
           <h2 class="fs-5">Antrian Pasien Hari Ini</h2>
-          <form id="formPasien" class="d-flex flex-column flex-sm-row gap-2 mb-3">
+          <form id="formPasien" class="d-flex flex-column flex-sm-row gap-2 mb-2">
             <input id="nama" class="form-control" placeholder="Nama pasien" aria-label="Nama pasien" required>
             <select id="poli" class="form-select" aria-label="Poli atau tujuan">
               <option>Poli Umum</option>
@@ -95,6 +95,11 @@
             </select>
             <button class="btn btn-primary text-nowrap">Tambah Pasien</button>
           </form>
+          <form id="formKlaim" class="d-flex flex-column flex-sm-row gap-2 mb-2">
+            <input id="kodeTiket" class="form-control" placeholder="Klaim tiket online pasien (contoh: A1, B1)..." aria-label="Nomor tiket online">
+            <button type="submit" class="btn btn-success text-nowrap">Klaim Hadir</button>
+          </form>
+          <div id="infoKlaim" class="small mb-3"></div>
           <div class="table-responsive">
             <table class="table table-bordered tabel text-center align-middle mb-0">
               <thead class="align-middle">
@@ -130,55 +135,13 @@
         </div>
       </div>
 
+      <script src="../assets/js/db.js"></script>
       <script>
         const $ = (id) => document.getElementById(id);
-        const KUNCI = 'data_dashboard';
-        const tanggal = new Date().toDateString();
         const BARIS_MINIMUM = 9; // jumlah baris tabel seperti di wireframe
 
-        const baca = (kunci) => {
-          try { return JSON.parse(localStorage.getItem(kunci)); } catch (e) { return null; }
-        };
-
-        // Helper kode huruf per poli
-        function kodePoli(poli) {
-          if (poli === 'Poli Umum') return 'A';
-          if (poli === 'Poli Gigi') return 'B';
-          if (poli === 'Pemeriksaan K3') return 'C';
-          return 'A';
-        }
-
-        // Angka dan antrian awal (sudah memakai format A1, B1, C1)
-        const data = baca(KUNCI) || {
-          tanggal,
-          total: 369,
-          hariIni: 2,
-          counter: { A: 2, B: 0, C: 0 },
-          antrian: [
-            { no: 'A1', nama: 'Wowok Agus Putek', poli: 'Poli Umum', status: 'Periksa' },
-            { no: 'A2', nama: 'Mahmud Orang', poli: 'Poli Umum', status: 'Menunggu' }
-          ]
-        };
-        if (data.tanggal !== tanggal) {
-          Object.assign(data, { tanggal, hariIni: 0, counter: { A: 0, B: 0, C: 0 }, antrian: [] });
-        }
-        if (!data.counter) data.counter = { A: 0, B: 0, C: 0 };
-
-        // Buat nomor urut per poli (mulai dari 1)
-        function buatNomorAntrian(poli) {
-          const kode = kodePoli(poli);
-          data.counter[kode] = (data.counter[kode] || 0) + 1;
-          return kode + data.counter[kode]; // hasil: A1, B1, C1, dst.
-        }
-
-        // Kunci 'data_dokter' sama dengan yang dipakai dokter.html
-        const dokter = baca('data_dokter') || [
-          { nama: 'dr. Tirta Mandira H.', status: 'Aktif', jadwal: 'Senin - Rabu' },
-          { nama: 'drg. Lestari Putri', status: 'Aktif', jadwal: 'Selasa - Kamis' },
-          { nama: 'dr. Hendra Kusuma, M.KK', status: 'Cuti', jadwal: "Senin - Jum'at" },
-          { nama: 'dr. Ahmad Fauzi', status: 'Aktif', jadwal: 'Kamis - Sabtu' },
-          { nama: 'dr. Nadia Safitri', status: 'Cuti', jadwal: 'Senin - Sabtu' }
-        ];
+        let data = DB.getDashboard();
+        let dokter = DB.get('dokter');
 
         // textContent mencegah input dibaca sebagai HTML
         function isiTabel(tbody, daftar, kolom) {
@@ -193,57 +156,78 @@
         }
 
         function tombolAksi(pasien) {
+          const wrap = document.createElement('div');
+          wrap.className = 'd-flex justify-content-center gap-1 flex-wrap';
+
+          // Jika belum klaim hadir, tampilkan tombol Klaim Hadir
+          if (pasien.status === 'Menunggu' && !pasien.hadir) {
+            const bk = document.createElement('button');
+            bk.className = 'btn btn-sm btn-success';
+            bk.textContent = 'Klaim Hadir';
+            bk.onclick = () => {
+              const hasil = DB.klaimTiket(pasien.no);
+              $('infoKlaim').className = 'small mb-3 ' + (hasil.ok ? 'text-success fw-semibold' : 'text-danger');
+              $('infoKlaim').textContent = hasil.pesan;
+              data = DB.getDashboard();
+              tampilkan();
+            };
+            wrap.append(bk);
+          }
+
           const b = document.createElement('button');
           b.className = 'btn btn-sm btn-primary';
-          b.textContent = pasien.status === 'Menunggu' ? 'Panggil' : 'Selesai';
+          b.textContent = pasien.status === 'Periksa' ? 'Selesai' : 'Panggil';
           b.onclick = () => {
-            if (pasien.status === 'Menunggu') {
+            if (pasien.status !== 'Periksa') {
+              pasien.hadir = true;
               pasien.status = 'Periksa';
               localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'periksa');
+              DB.saveDashboard(data);
             } else {
               localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'selesai');
 
-              // 1. Otomatis masukkan ke data_pasien jika belum ada
-              const daftarPasien = JSON.parse(localStorage.getItem('data_pasien') || '[]');
+              // 1. Otomatis masukkan ke tabel pasien jika belum ada
+              const daftarPasien = DB.get('pasien');
               let pasienRecord = daftarPasien.find(p => p.nama.toLowerCase() === pasien.nama.toLowerCase());
               if (!pasienRecord) {
-                const nextP = 'P-' + String(daftarPasien.length + 1).padStart(3, '0');
                 pasienRecord = {
-                  id: nextP,
+                  id: 'P-' + String(daftarPasien.length + 1).padStart(3, '0'),
                   nama: pasien.nama,
                   jk: '-',
                   hp: pasien.telp || '-',
                   alamat: '-'
                 };
                 daftarPasien.push(pasienRecord);
-                localStorage.setItem('data_pasien', JSON.stringify(daftarPasien));
+                DB.save('pasien', daftarPasien);
               }
 
-              // 2. Otomatis masukkan ke rekamMedis (sinkron ke admin/rekam-medis.html & dashboard-user.html)
-              const daftarRM = JSON.parse(localStorage.getItem('rekamMedis') || '[]');
-              const nextRM = 'RM-' + String(daftarRM.length + 1).padStart(3, '0');
+              // 2. Otomatis masukkan ke tabel rekam_medis (sinkron ke admin/rekam-medis.html & dashboard-user.html)
+              const daftarRM = DB.get('rekam_medis');
               const todayISO = new Date().toISOString().split('T')[0];
               const dokterPoli = pasien.poli === 'Poli Gigi' ? 'drg. Lestari Putri' : 'dr. Tirta Mandira H.';
 
               daftarRM.push({
-                id: nextRM,
+                id: 'RM-' + String(daftarRM.length + 1).padStart(3, '0'),
                 idPasien: pasienRecord.id,
                 nama: pasien.nama,
                 dokter: dokterPoli,
                 diagnosa: pasien.keluhan || 'Pemeriksaan ' + pasien.poli,
                 tanggal: todayISO
               });
-              localStorage.setItem('rekamMedis', JSON.stringify(daftarRM));
+              DB.save('rekam_medis', daftarRM);
 
               const idx = data.antrian.indexOf(pasien);
               if (idx !== -1) data.antrian.splice(idx, 1);
+              DB.saveDashboard(data);
             }
             tampilkan();
           };
-          return b;
+          wrap.append(b);
+          return wrap;
         }
 
         function tampilkan() {
+          dokter = DB.get('dokter');
           const aktif = dokter.filter((d) => d.status === 'Aktif');
           $('total').textContent = data.total;
           $('hariIni').textContent = data.hariIni;
@@ -251,7 +235,7 @@
           isiTabel($('antrian'), data.antrian,
             [(p) => p.no, (p) => p.nama, (p) => p.poli, (p) => p.status, tombolAksi]);
           isiTabel($('jadwal'), aktif, [(d) => d.nama, (d) => d.jadwal]);
-          try { localStorage.setItem(KUNCI, JSON.stringify(data)); } catch (e) { }
+          DB.saveDashboard(data);
         }
 
         $('formPasien').onsubmit = (e) => {
@@ -260,21 +244,32 @@
           const poli = $('poli').value;
           if (!nama) return;
 
-          data.total++;
-          data.hariIni++;
-          data.antrian.push({
-            no: buatNomorAntrian(poli),
-            nama,
-            poli,
-            status: 'Menunggu'
-          });
+          DB.tambahAntrian({ nama, poli });
+          data = DB.getDashboard();
           e.target.reset();
           tampilkan();
         };
 
+        // Klaim tiket online berdasarkan nomor tiket (mis. A1, B2)
+        $('formKlaim').onsubmit = (e) => {
+          e.preventDefault();
+          const kode = $('kodeTiket').value.trim();
+          const hasil = DB.klaimTiket(kode);
+          $('infoKlaim').className = 'small mb-3 ' + (hasil.ok ? 'text-success fw-semibold' : 'text-danger');
+          $('infoKlaim').textContent = hasil.pesan;
+          if (hasil.ok) {
+            $('kodeTiket').value = '';
+            data = DB.getDashboard();
+            tampilkan();
+          }
+        };
+
         // Perbarui jika data dokter atau antrian diubah dari tab lain
         window.addEventListener('storage', (e) => {
-          if (e.key === 'data_dokter' || e.key === 'data_dashboard') location.reload();
+          if (e.key === 'data_dokter' || e.key === 'data_dashboard') {
+            data = DB.getDashboard();
+            tampilkan();
+          }
         });
 
         // Tampilkan data saat halaman pertama kali dimuat

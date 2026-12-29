@@ -94,21 +94,13 @@
   </div>
 
   <script src="../assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../assets/js/db.js"></script>
   <script>
-    // Data awal sesuai desain Figma
-    const dataAwal = [
-      { id: 'DR-001', nama: 'dr. Tirta Mandira H.', status: 'Aktif', hp: '0812-3456-7890', jadwal: 'Senin - Rabu' },
-      { id: 'DR-002', nama: 'drg. Lestari Putri', status: 'Aktif', hp: '0857-8910-1112', jadwal: 'Selasa - Kamis' },
-      { id: 'DR-003', nama: 'dr. Hendra Kusuma, M.KK', status: 'Cuti', hp: '0813-5566-7788', jadwal: "Senin - Jum'at" },
-      { id: 'DR-004', nama: 'dr. Ahmad Fauzi', status: 'Aktif', hp: '0878-1122-3344', jadwal: 'Kamis - Sabtu' },
-      { id: 'DR-005', nama: 'dr. Nadia Safitri', status: 'Cuti', hp: '0821-4455-6677', jadwal: 'Senin - Sabtu' }
-    ];
-
-    let daftarDokter = JSON.parse(localStorage.getItem('data_dokter')) || dataAwal;
+    let daftarDokter = DB.get('dokter');
     const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDokter'));
 
     function simpanLocal() {
-      localStorage.setItem('data_dokter', JSON.stringify(daftarDokter));
+      DB.save('dokter', daftarDokter);
     }
 
     function tampilkanTabel() {

@@ -642,8 +642,8 @@
                 <i class="bi bi-clock"></i> Estimasi Tunggu: <span id="estimasi-text">-</span>
             </div>
             <div class="hero-actions" id="hero-actions">
-                <button class="btn-print" onclick="cetakTiket()">
-                    <i class="bi bi-printer"></i> Cetak Tiket
+                <button class="btn-print" onclick="downloadTiket()">
+                    <i class="bi bi-download"></i> Download Tiket
                 </button>
                 <button class="btn-cancel" onclick="batalkanAntrian()">Batalkan Antrian</button>
             </div>
@@ -700,11 +700,11 @@
                     <span>Data pasien</span>
                 </div>
             </button>
-            <button class="quick-item" onclick="cetakTiket()">
-                <div class="quick-icon"><i class="bi bi-printer"></i></div>
+            <button class="quick-item" onclick="downloadTiket()">
+                <div class="quick-icon"><i class="bi bi-download"></i></div>
                 <div class="quick-text">
-                    <strong>Cetak Tiket</strong>
-                    <span>Tiket antrian</span>
+                    <strong>Download Tiket</strong>
+                    <span>Kartu tiket online</span>
                 </div>
             </button>
         </section>
@@ -888,8 +888,37 @@
         </div>
     </div>
 
+    <!-- Modal Ambil Antrian Baru -->
+    <div class="modal-overlay" id="modal-daftar-antrian" onclick="if(event.target===this) closeModal('modal-daftar-antrian')">
+        <div class="modal-box" style="max-width:440px;">
+            <div class="modal-head">
+                <h3><i class="bi bi-ticket-perforated"></i> Ambil Tiket Antrian Online</h3>
+                <button class="btn-close" onclick="closeModal('modal-daftar-antrian')">&times;</button>
+            </div>
+            <form onsubmit="daftarAntrianBaru(event)">
+                <div class="modal-body" style="padding:16px 20px;">
+                    <div style="margin-bottom:12px;">
+                        <label for="pilih-poli" style="display:block;font-weight:600;margin-bottom:6px;">Pilih Poli / Layanan</label>
+                        <select id="pilih-poli" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;">
+                            <option value="Poli Umum">Poli Umum</option>
+                            <option value="Poli Gigi">Poli Gigi</option>
+                            <option value="Pemeriksaan K3">Pemeriksaan K3</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        <label for="input-keluhan" style="display:block;font-weight:600;margin-bottom:6px;">Keluhan Singkat</label>
+                        <textarea id="input-keluhan" rows="3" placeholder="Contoh: Demam sejak kemarin, cek tekanan darah..." required style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;"></textarea>
+                    </div>
+                </div>
+                <div class="modal-foot" style="padding:12px 20px;display:flex;justify-content:flex-end;gap:10px;">
+                    <button type="button" class="btn-soft-cancel" onclick="closeModal('modal-daftar-antrian')">Batal</button>
+                    <button type="submit" class="btn-print" style="margin:0;">Ambil Nomor Antrian</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-
+    <script src="assets/js/db.js"></script>
     <script>
         // 1. Proteksi akses
         const activeUser = JSON.parse(localStorage.getItem('user_aktif') || 'null');
@@ -897,130 +926,130 @@
             window.location.href = 'login.html';
         } else if (activeUser.username === 'admin') {
             window.location.replace('admin/dashboard.html');
-        }
-        else {
+        } else {
             document.getElementById('greet-name').textContent = activeUser.nama;
             document.getElementById('nav-user').textContent = 'Profil: ' + activeUser.nama;
             document.getElementById('prof-nama').value = activeUser.nama;
             if (activeUser.telp) document.getElementById('prof-telp').value = activeUser.telp;
         }
 
-        // Helper kode poli
-        function kodePoli(poli) {
-            if (poli === 'Poli Umum') return 'A';
-            if (poli === 'Poli Gigi') return 'B';
-            if (poli === 'Pemeriksaan K3') return 'C';
-            return 'A';
-        }
-
-        // 2. Ambil atau buat antrian aktif milik user dengan format A1/B1/C1
+        // 2. Ambil antrian aktif milik user (jika belum ada, aman bernilai null)
         const KEY_ANTRIAN_USER = 'antrian_aktif_' + (activeUser ? activeUser.username : 'guest');
         let myQueue = JSON.parse(localStorage.getItem(KEY_ANTRIAN_USER) || 'null');
+
+        function getStatusKey() {
+            return myQueue ? 'status_antrian_' + myQueue.no.toLowerCase() : null;
+        }
 
         // Fungsi saat pasien mengisi form daftar antrian (Poli + Keluhan)
         function daftarAntrianBaru(e) {
             e.preventDefault();
             const poli = document.getElementById('pilih-poli').value;
             const keluhan = document.getElementById('input-keluhan').value.trim();
-            if (!keluhan) return alert('Harap isi keluhan singkat.');
+            if (!keluhan) return showToast('Harap isi keluhan singkat.', 'error');
 
-            const kode = kodePoli(poli);
-            const dataDash = JSON.parse(localStorage.getItem('data_dashboard') || '{}');
-            if (!dataDash.counter) dataDash.counter = { A: 0, B: 0, C: 0 };
-            dataDash.counter[kode] = (dataDash.counter[kode] || 0) + 1;
-            const noBaru = kode + dataDash.counter[kode];
-
-            myQueue = {
-                no: noBaru,
+            // Simpan ke pusat data (otomatis masuk dashboard admin & tabel pasien)
+            myQueue = DB.tambahAntrian({
                 nama: activeUser.nama,
                 poli: poli,
                 keluhan: keluhan,
-                status: 'Menunggu'
-            };
+                telp: activeUser.telp || '-'
+            });
             localStorage.setItem(KEY_ANTRIAN_USER, JSON.stringify(myQueue));
+            localStorage.removeItem(getStatusKey());
 
-            // 1. Masukkan ke antrian dashboard admin
-            if (!Array.isArray(dataDash.antrian)) dataDash.antrian = [];
-            dataDash.tanggal = dataDash.tanggal || new Date().toDateString();
-            dataDash.total = (dataDash.total || 369) + 1;
-            dataDash.hariIni = (dataDash.hariIni || 0) + 1;
-            dataDash.antrian.push(myQueue);
-            localStorage.setItem('data_dashboard', JSON.stringify(dataDash));
-
-            // 2. Sinkronkan ke data_pasien (admin/pasien.html) jika belum terdaftar
-            const dataPasien = JSON.parse(localStorage.getItem('data_pasien') || '[]');
-            const sudahAda = dataPasien.some(p => p.nama.toLowerCase() === activeUser.nama.toLowerCase());
-            if (!sudahAda) {
-                dataPasien.push({
-                    id: 'P-' + String(dataPasien.length + 1).padStart(3, '0'),
-                    nama: activeUser.nama,
-                    jk: '-',
-                    hp: activeUser.telp || '-',
-                    alamat: '-'
-                });
-                localStorage.setItem('data_pasien', JSON.stringify(dataPasien));
-            }
-
-            location.reload();
+            closeModal('modal-daftar-antrian');
+            showToast(`Tiket antrian ${myQueue.no} berhasil dibuat! Silakan download tiket Anda.`);
+            renderDashboard();
         }
 
-        const STATUS_KEY = 'status_antrian_' + myQueue.no.toLowerCase();
-
         function renderDashboard() {
-            const dataDash = JSON.parse(localStorage.getItem('data_dashboard') || '{}');
-            const daftarAntrian = Array.isArray(dataDash.antrian) ? dataDash.antrian : [];
-            const statusLocal = localStorage.getItem(STATUS_KEY);
+            const dataDash = DB.getDashboard();
+            const daftarAntrian = dataDash.antrian;
+            const statusKey = getStatusKey();
+            const statusLocal = statusKey ? localStorage.getItem(statusKey) : null;
 
-            // Nomor antrian & tiket cetak
-            document.getElementById('queue-no').textContent = myQueue.no;
-            document.getElementById('ticket-no').textContent = myQueue.no;
-            document.getElementById('ticket-poli').textContent = myQueue.poli;
-
-            // Render status hero
             const heroSub = document.getElementById('queue-poli');
             const estimasiEl = document.getElementById('estimasi-text');
             const actions = document.getElementById('hero-actions');
 
-            // Hitung sedang diperiksa & menunggu di depan
+            // Hitung sedang diperiksa
             const sedangPeriksa = daftarAntrian.find(p => p.status === 'Periksa');
             document.getElementById('stat-periksa').textContent = sedangPeriksa ? sedangPeriksa.no : '-';
 
-            const posisiSaya = daftarAntrian.findIndex(p => p.no === myQueue.no);
-            let diDepan = 0;
-            if (posisiSaya > 0) {
-                diDepan = daftarAntrian.slice(0, posisiSaya).filter(p => p.status === 'Menunggu').length;
-            }
-            const estText = diDepan === 0 ? 'Segera Dipanggil' : `±${diDepan * 15} Menit`;
-
-            document.getElementById('stat-didepan').textContent = diDepan;
-            document.getElementById('stat-estimasi').textContent = estText;
-            document.getElementById('ticket-estimasi').textContent = estText;
-
-            if (statusLocal === 'periksa') {
-                heroSub.textContent = `${myQueue.poli} • Sedang Diperiksa`;
-                estimasiEl.textContent = 'Silakan Masuk ke Ruang Periksa';
-            } else if (statusLocal === 'selesai') {
-                heroSub.textContent = `${myQueue.poli} • Selesai Berobat`;
-                estimasiEl.textContent = 'Terima kasih telah berkunjung';
-                actions.innerHTML = `
-                    <button class="btn-print" onclick="openModal('modal-rekam-medis')">
-                        <i class="bi bi-file-medical"></i> Lihat Resep &amp; Rekam Medis
-                    </button>
-                    <button class="btn-primary" onclick="ambilAntrianBaru()">
-                        <i class="bi bi-plus-circle"></i> Ambil Antrian Baru
-                    </button>
-                `;
-            } else if (statusLocal === 'batal') {
-                heroSub.textContent = `${myQueue.poli} • Dibatalkan`;
+            if (!myQueue) {
+                document.getElementById('queue-no').textContent = '-';
+                heroSub.textContent = 'Anda belum mengambil nomor antrian hari ini';
                 estimasiEl.textContent = '-';
+                document.getElementById('stat-didepan').textContent = '0';
+                document.getElementById('stat-estimasi').textContent = '-';
                 actions.innerHTML = `
-                    <button class="btn-primary" onclick="ambilAntrianBaru()">
-                        <i class="bi bi-plus-circle"></i> Ambil Antrian Baru
+                    <button class="btn-print" onclick="openModal('modal-daftar-antrian')">
+                        <i class="bi bi-ticket-perforated"></i> Ambil Tiket Antrian Online
                     </button>
                 `;
             } else {
-                heroSub.textContent = `${myQueue.poli} • Menunggu`;
-                estimasiEl.textContent = estText;
+                // Nomor antrian & info tiket
+                document.getElementById('queue-no').textContent = myQueue.no;
+                document.getElementById('ticket-no').textContent = myQueue.no;
+                document.getElementById('ticket-poli').textContent = myQueue.poli;
+
+                const posisiSaya = daftarAntrian.findIndex(p => p.no === myQueue.no);
+                let diDepan = 0;
+                if (posisiSaya > 0) {
+                    diDepan = daftarAntrian.slice(0, posisiSaya).filter(p => p.status === 'Menunggu' || p.status === 'Hadir').length;
+                }
+                const estText = diDepan === 0 ? 'Segera Dipanggil' : `±${diDepan * 15} Menit`;
+
+                document.getElementById('stat-didepan').textContent = diDepan;
+                document.getElementById('stat-estimasi').textContent = estText;
+                document.getElementById('ticket-estimasi').textContent = estText;
+
+                if (statusLocal === 'periksa') {
+                    heroSub.textContent = `${myQueue.poli} • Sedang Diperiksa`;
+                    estimasiEl.textContent = 'Silakan Masuk ke Ruang Periksa';
+                    actions.innerHTML = `
+                        <button class="btn-print" onclick="downloadTiket()">
+                            <i class="bi bi-download"></i> Download Tiket
+                        </button>
+                    `;
+                } else if (statusLocal === 'hadir') {
+                    heroSub.textContent = `${myQueue.poli} • Sudah Datang (Tiket Terklaim)`;
+                    estimasiEl.textContent = estText;
+                    actions.innerHTML = `
+                        <button class="btn-print" onclick="downloadTiket()">
+                            <i class="bi bi-download"></i> Download Tiket
+                        </button>
+                    `;
+                } else if (statusLocal === 'selesai') {
+                    heroSub.textContent = `${myQueue.poli} • Selesai Berobat`;
+                    estimasiEl.textContent = 'Terima kasih telah berkunjung';
+                    actions.innerHTML = `
+                        <button class="btn-print" onclick="openModal('modal-rekam-medis')">
+                            <i class="bi bi-file-medical"></i> Lihat Resep &amp; Rekam Medis
+                        </button>
+                        <button class="btn-primary" onclick="ambilAntrianBaru()">
+                            <i class="bi bi-plus-circle"></i> Ambil Antrian Baru
+                        </button>
+                    `;
+                } else if (statusLocal === 'batal') {
+                    heroSub.textContent = `${myQueue.poli} • Dibatalkan`;
+                    estimasiEl.textContent = '-';
+                    actions.innerHTML = `
+                        <button class="btn-print" onclick="ambilAntrianBaru()">
+                            <i class="bi bi-plus-circle"></i> Ambil Antrian Baru
+                        </button>
+                    `;
+                } else {
+                    heroSub.textContent = `${myQueue.poli} • Belum Datang (Tunjukkan tiket ke Admin)`;
+                    estimasiEl.textContent = estText;
+                    actions.innerHTML = `
+                        <button class="btn-print" onclick="downloadTiket()">
+                            <i class="bi bi-download"></i> Download Tiket
+                        </button>
+                        <button class="btn-cancel" onclick="batalkanAntrian()">Batalkan Antrian</button>
+                    `;
+                }
             }
 
             // Render tabel Antrian Hari Ini
@@ -1031,7 +1060,7 @@
             } else {
                 daftarAntrian.forEach(p => {
                     let badgeClass = 'badge-wait';
-                    let label = p.status;
+                    if (p.status === 'Hadir') badgeClass = 'badge-done';
                     if (p.status === 'Periksa') badgeClass = 'badge-check';
                     if (p.status === 'Selesai') badgeClass = 'badge-done';
                     if (p.status === 'Dibatalkan') badgeClass = 'badge-cancel';
@@ -1039,18 +1068,14 @@
                         <tr>
                             <td>${p.no}</td>
                             <td>${p.poli}</td>
-                            <td><span class="badge ${badgeClass}">${label}</span></td>
+                            <td><span class="badge ${badgeClass}">${p.status}</span></td>
                         </tr>
                     `;
                 });
             }
 
-            // Render dokter aktif dari data_dokter
-            const daftarDokter = JSON.parse(localStorage.getItem('data_dokter') || 'null') || [
-                { nama: 'dr. Tirta Mandira H.', status: 'Aktif', jadwal: 'Senin - Rabu' },
-                { nama: 'drg. Lestari Putri', status: 'Aktif', jadwal: 'Selasa - Kamis' },
-                { nama: 'dr. Ahmad Fauzi', status: 'Aktif', jadwal: 'Kamis - Sabtu' }
-            ];
+            // Render dokter aktif dari pusat data (db.js)
+            const daftarDokter = DB.get('dokter');
             const aktif = daftarDokter.filter(d => d.status === 'Aktif');
             document.getElementById('stat-dokter').textContent = aktif.length;
 
@@ -1062,8 +1087,9 @@
                     <td>${d.jadwal}</td>
                 </tr>
             `).join('');
-            // Baca Rekam Medis asli dari admin/rekam-medis.html & filter sesuai nama user
-            const semuaRekam = JSON.parse(localStorage.getItem('rekamMedis') || '[]');
+
+            // Baca Rekam Medis dari pusat data (db.js) & filter sesuai nama user
+            const semuaRekam = DB.get('rekam_medis');
             const rekamSaya = semuaRekam.filter(
                 r => r.nama.toLowerCase() === (activeUser ? activeUser.nama.toLowerCase() : '')
             );
@@ -1114,29 +1140,84 @@
             });
         }
 
-        function cetakTiket() {
-            document.getElementById('print-date').textContent = 'Dicetak pada: ' + new Date().toLocaleString('id-ID');
-            window.print();
-        }
-
-        function batalkanAntrian() {
-            if (confirm(`Yakin ingin membatalkan antrian ${myQueue.no}?`)) {
-                localStorage.setItem(STATUS_KEY, 'batal');
-                const dataDash = JSON.parse(localStorage.getItem('data_dashboard') || '{}');
-                if (Array.isArray(dataDash.antrian)) {
-                    const idx = dataDash.antrian.findIndex(p => p.no === myQueue.no);
-                    if (idx !== -1) dataDash.antrian.splice(idx, 1);
-                    localStorage.setItem('data_dashboard', JSON.stringify(dataDash));
-                }
-                renderDashboard();
+        // Download Tiket Antrian Online dalam bentuk gambar PNG (siap ditunjukkan di HP)
+        function downloadTiket() {
+            if (!myQueue) {
+                showToast('Ambil nomor antrian terlebih dahulu.', 'error');
+                openModal('modal-daftar-antrian');
+                return;
             }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 640;
+            canvas.height = 420;
+            const ctx = canvas.getContext('2d');
+
+            // Latar kartu putih + bingkai teal
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, 640, 420);
+
+            // Header teal
+            ctx.fillStyle = '#0f766e';
+            ctx.fillRect(0, 0, 640, 92);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('KLINIK PRATAMA UFA MEDIKA K3', 320, 42);
+            ctx.font = '15px Segoe UI, sans-serif';
+            ctx.fillText('TIKET ANTRIAN ONLINE PASIEN', 320, 70);
+
+            // Nomor antrian besar
+            ctx.fillStyle = '#0f766e';
+            ctx.font = 'bold 84px Segoe UI, sans-serif';
+            ctx.fillText(myQueue.no, 320, 195);
+
+            // Garis putus-putus
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.moveTo(40, 225);
+            ctx.lineTo(600, 225);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Detail pasien
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '16px Segoe UI, sans-serif';
+            ctx.textAlign = 'left';
+            const tanggal = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+            ctx.fillText('Nama Pasien : ' + (activeUser ? activeUser.nama : myQueue.nama), 50, 265);
+            ctx.fillText('Poli Tujuan  : ' + myQueue.poli, 50, 295);
+            ctx.fillText('Tanggal      : ' + tanggal, 50, 325);
+            ctx.fillText('Kode Klaim   : ' + myQueue.no, 50, 355);
+
+            // Footer panduan klaim
+            ctx.fillStyle = '#f0fdfa';
+            ctx.fillRect(0, 375, 640, 45);
+            ctx.fillStyle = '#0f766e';
+            ctx.font = '600 13px Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Tunjukkan tiket ini ke bagian administrasi saat tiba di klinik untuk klaim hadir.', 320, 403);
+
+            // Unduh sebagai PNG
+            const link = document.createElement('a');
+            link.download = `tiket-antrian-${myQueue.no}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            showToast(`Tiket antrian ${myQueue.no} berhasil diunduh (.png)!`);
         }
 
         function ambilAntrianBaru() {
+            const statusKey = getStatusKey();
             localStorage.removeItem(KEY_ANTRIAN_USER);
-            localStorage.removeItem(STATUS_KEY);
-            location.reload();
+            if (statusKey) localStorage.removeItem(statusKey);
+            myQueue = null;
+            renderDashboard();
+            openModal('modal-daftar-antrian');
         }
+
         function showToast(pesan, tipe = 'success') {
             const container = document.getElementById('toast-container');
             const el = document.createElement('div');
@@ -1151,6 +1232,7 @@
                 setTimeout(() => el.remove(), 300);
             }, 3000);
         }
+
         function simpanProfil() {
             const namaBaru = document.getElementById('prof-nama').value.trim();
             const telpBaru = document.getElementById('prof-telp').value.trim();
@@ -1161,12 +1243,12 @@
                 activeUser.telp = telpBaru;
                 localStorage.setItem('user_aktif', JSON.stringify(activeUser));
 
-                const users = JSON.parse(localStorage.getItem('users_klinik') || '[]');
+                const users = DB.get('users');
                 const idx = users.findIndex(u => u.username === activeUser.username);
                 if (idx !== -1) {
                     users[idx].nama = namaBaru;
                     users[idx].telp = telpBaru;
-                    localStorage.setItem('users_klinik', JSON.stringify(users));
+                    DB.save('users', users);
                 }
             }
             document.getElementById('greet-name').textContent = namaBaru;
@@ -1180,14 +1262,8 @@
             window.location.href = 'login.html';
         }
 
-        renderDashboard();
-        window.addEventListener('storage', (e) => {
-            if (e.key === 'data_dashboard' || e.key === STATUS_KEY || e.key === 'data_dokter' || e.key === 'rekamMedis') {
-                renderDashboard();
-            }
-        });
-
         function batalkanAntrian() {
+            if (!myQueue) return;
             const namaPasien = activeUser ? activeUser.nama : 'Pasien';
             document.getElementById('batal-desc').innerHTML =
                 `Halo <strong>${namaPasien}</strong>, yakin ingin membatalkan antrian <strong>${myQueue.no}</strong> (${myQueue.poli})?`;
@@ -1195,16 +1271,27 @@
         }
 
         function konfirmasiBatal() {
-            localStorage.setItem(STATUS_KEY, 'batal');
-            const dataDash = JSON.parse(localStorage.getItem('data_dashboard') || '{}');
-            if (Array.isArray(dataDash.antrian)) {
-                const idx = dataDash.antrian.findIndex(p => p.no === myQueue.no);
-                if (idx !== -1) dataDash.antrian.splice(idx, 1);
-                localStorage.setItem('data_dashboard', JSON.stringify(dataDash));
+            if (!myQueue) return;
+            const statusKey = getStatusKey();
+            if (statusKey) localStorage.setItem(statusKey, 'batal');
+
+            const dataDash = DB.getDashboard();
+            const idx = dataDash.antrian.findIndex(p => p.no === myQueue.no);
+            if (idx !== -1) {
+                dataDash.antrian.splice(idx, 1);
+                DB.saveDashboard(dataDash);
             }
             closeModal('modal-batal');
             renderDashboard();
         }
+
+        renderDashboard();
+        window.addEventListener('storage', (e) => {
+            const statusKey = getStatusKey();
+            if (e.key === 'data_dashboard' || (statusKey && e.key === statusKey) || e.key === 'data_dokter' || e.key === 'rekamMedis') {
+                renderDashboard();
+            }
+        });
     </script>
 </body>
 
