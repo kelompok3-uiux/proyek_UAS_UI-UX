@@ -767,18 +767,7 @@
                             <th>Resep Obat</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>12 Des 2026</td>
-                            <td>Demam &amp; Flu Ringan</td>
-                            <td>Paracetamol 500mg, Vitamin C</td>
-                        </tr>
-                        <tr>
-                            <td>04 Nov 2026</td>
-                            <td>Kontrol Karang Gigi</td>
-                            <td>Obat Kumur Antiseptik</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="body-rekam-medis"></tbody>
                 </table>
             </div>
         </div>
@@ -801,20 +790,7 @@
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>12 Des 2026</td>
-                            <td>Poli Umum</td>
-                            <td>dr. Tirta Mandira H.</td>
-                            <td><span class="badge badge-done">Selesai</span></td>
-                        </tr>
-                        <tr>
-                            <td>04 Nov 2026</td>
-                            <td>Poli Gigi</td>
-                            <td>drg. Lestari Putri</td>
-                            <td><span class="badge badge-done">Selesai</span></td>
-                        </tr>
-                    </tbody>
+                    <tbody id="body-kunjungan"></tbody>
                 </table>
             </div>
         </div>
@@ -865,7 +841,10 @@
         const activeUser = JSON.parse(localStorage.getItem('user_aktif') || 'null');
         if (!activeUser) {
             window.location.href = 'login.html';
-        } else {
+        } else if (activeUser.username === 'admin') {
+            window.location.replace('admin/dashboard.html');
+        }
+        else {
             document.getElementById('greet-name').textContent = activeUser.nama;
             document.getElementById('nav-user').textContent = 'Profil: ' + activeUser.nama;
             document.getElementById('prof-nama').value = activeUser.nama;
@@ -884,28 +863,51 @@
         const KEY_ANTRIAN_USER = 'antrian_aktif_' + (activeUser ? activeUser.username : 'guest');
         let myQueue = JSON.parse(localStorage.getItem(KEY_ANTRIAN_USER) || 'null');
 
-        if (!myQueue) {
-            const poliDefault = 'Poli Gigi';
-            const kode = kodePoli(poliDefault);
+        // Fungsi saat pasien mengisi form daftar antrian (Poli + Keluhan)
+        function daftarAntrianBaru(e) {
+            e.preventDefault();
+            const poli = document.getElementById('pilih-poli').value;
+            const keluhan = document.getElementById('input-keluhan').value.trim();
+            if (!keluhan) return alert('Harap isi keluhan singkat.');
+
+            const kode = kodePoli(poli);
             const dataDash = JSON.parse(localStorage.getItem('data_dashboard') || '{}');
             if (!dataDash.counter) dataDash.counter = { A: 0, B: 0, C: 0 };
             dataDash.counter[kode] = (dataDash.counter[kode] || 0) + 1;
             const noBaru = kode + dataDash.counter[kode];
 
-            myQueue = { no: noBaru, poli: poliDefault, status: 'Menunggu' };
+            myQueue = {
+                no: noBaru,
+                nama: activeUser.nama,
+                poli: poli,
+                keluhan: keluhan,
+                status: 'Menunggu'
+            };
             localStorage.setItem(KEY_ANTRIAN_USER, JSON.stringify(myQueue));
 
+            // 1. Masukkan ke antrian dashboard admin
             if (!Array.isArray(dataDash.antrian)) dataDash.antrian = [];
             dataDash.tanggal = dataDash.tanggal || new Date().toDateString();
             dataDash.total = (dataDash.total || 369) + 1;
             dataDash.hariIni = (dataDash.hariIni || 0) + 1;
-            dataDash.antrian.push({
-                no: noBaru,
-                nama: activeUser ? activeUser.nama : 'Pasien',
-                poli: poliDefault,
-                status: 'Menunggu'
-            });
+            dataDash.antrian.push(myQueue);
             localStorage.setItem('data_dashboard', JSON.stringify(dataDash));
+
+            // 2. Sinkronkan ke data_pasien (admin/pasien.html) jika belum terdaftar
+            const dataPasien = JSON.parse(localStorage.getItem('data_pasien') || '[]');
+            const sudahAda = dataPasien.some(p => p.nama.toLowerCase() === activeUser.nama.toLowerCase());
+            if (!sudahAda) {
+                dataPasien.push({
+                    id: 'P-' + String(dataPasien.length + 1).padStart(3, '0'),
+                    nama: activeUser.nama,
+                    jk: '-',
+                    hp: activeUser.telp || '-',
+                    alamat: '-'
+                });
+                localStorage.setItem('data_pasien', JSON.stringify(dataPasien));
+            }
+
+            location.reload();
         }
 
         const STATUS_KEY = 'status_antrian_' + myQueue.no.toLowerCase();
@@ -1006,6 +1008,36 @@
                     <td>${d.jadwal}</td>
                 </tr>
             `).join('');
+            // Baca Rekam Medis asli dari admin/rekam-medis.html & filter sesuai nama user
+            const semuaRekam = JSON.parse(localStorage.getItem('rekamMedis') || '[]');
+            const rekamSaya = semuaRekam.filter(
+                r => r.nama.toLowerCase() === (activeUser ? activeUser.nama.toLowerCase() : '')
+            );
+
+            const bodyRM = document.getElementById('body-rekam-medis');
+            const bodyKJ = document.getElementById('body-kunjungan');
+
+            if (rekamSaya.length === 0) {
+                bodyRM.innerHTML = '<tr><td colspan="3" style="color:#6b7280;text-align:center;">Belum ada riwayat rekam medis untuk akun Anda.</td></tr>';
+                bodyKJ.innerHTML = '<tr><td colspan="4" style="color:#6b7280;text-align:center;">Belum ada riwayat kunjungan.</td></tr>';
+            } else {
+                bodyRM.innerHTML = rekamSaya.map(r => `
+                    <tr>
+                        <td>${r.tanggal}</td>
+                        <td>${r.diagnosa}</td>
+                        <td>Sesuai resep ${r.dokter}</td>
+                    </tr>
+                `).join('');
+
+                bodyKJ.innerHTML = rekamSaya.map(r => `
+                    <tr>
+                        <td>${r.tanggal}</td>
+                        <td>Klinik UFA</td>
+                        <td>${r.dokter}</td>
+                        <td><span class="badge badge-done">Selesai</span></td>
+                    </tr>
+                `).join('');
+            }
         }
 
         function openModal(id) {
@@ -1083,7 +1115,7 @@
 
         renderDashboard();
         window.addEventListener('storage', (e) => {
-            if (e.key === 'data_dashboard' || e.key === STATUS_KEY || e.key === 'data_dokter') {
+            if (e.key === 'data_dashboard' || e.key === STATUS_KEY || e.key === 'data_dokter' || e.key === 'rekamMedis') {
                 renderDashboard();
             }
         });

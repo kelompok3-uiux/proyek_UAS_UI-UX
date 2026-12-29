@@ -202,6 +202,39 @@
               localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'periksa');
             } else {
               localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'selesai');
+
+              // 1. Otomatis masukkan ke data_pasien jika belum ada
+              const daftarPasien = JSON.parse(localStorage.getItem('data_pasien') || '[]');
+              let pasienRecord = daftarPasien.find(p => p.nama.toLowerCase() === pasien.nama.toLowerCase());
+              if (!pasienRecord) {
+                const nextP = 'P-' + String(daftarPasien.length + 1).padStart(3, '0');
+                pasienRecord = {
+                  id: nextP,
+                  nama: pasien.nama,
+                  jk: '-',
+                  hp: pasien.telp || '-',
+                  alamat: '-'
+                };
+                daftarPasien.push(pasienRecord);
+                localStorage.setItem('data_pasien', JSON.stringify(daftarPasien));
+              }
+
+              // 2. Otomatis masukkan ke rekamMedis (sinkron ke admin/rekam-medis.html & dashboard-user.html)
+              const daftarRM = JSON.parse(localStorage.getItem('rekamMedis') || '[]');
+              const nextRM = 'RM-' + String(daftarRM.length + 1).padStart(3, '0');
+              const todayISO = new Date().toISOString().split('T')[0];
+              const dokterPoli = pasien.poli === 'Poli Gigi' ? 'drg. Lestari Putri' : 'dr. Tirta Mandira H.';
+
+              daftarRM.push({
+                id: nextRM,
+                idPasien: pasienRecord.id,
+                nama: pasien.nama,
+                dokter: dokterPoli,
+                diagnosa: pasien.keluhan || 'Pemeriksaan ' + pasien.poli,
+                tanggal: todayISO
+              });
+              localStorage.setItem('rekamMedis', JSON.stringify(daftarRM));
+
               const idx = data.antrian.indexOf(pasien);
               if (idx !== -1) data.antrian.splice(idx, 1);
             }
