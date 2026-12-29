@@ -116,136 +116,137 @@
       <div class="col-12 col-xl-4">
         <div class="bg-white rounded-3 shadow-sm p-3 h-100">
           <h2 class="fs-5">Jadwal Praktik Dokter</h2>
-          <table class="table table-bordered tabel text-center align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Dokter</th>
-                <th>Waktu</th>
-              </tr>
-            </thead>
-            <tbody id="jadwal"></tbody>
-          </table>
+          <div class="table-responsive">
+            <table class="table table-bordered tabel text-center align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Dokter</th>
+                  <th>Waktu</th>
+                </tr>
+              </thead>
+              <tbody id="jadwal"></tbody>
+            </table>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const KUNCI = 'data_dashboard';
-    const tanggal = new Date().toDateString();
-    const BARIS_MINIMUM = 9; // jumlah baris tabel seperti di wireframe
+      <script>
+        const $ = (id) => document.getElementById(id);
+        const KUNCI = 'data_dashboard';
+        const tanggal = new Date().toDateString();
+        const BARIS_MINIMUM = 9; // jumlah baris tabel seperti di wireframe
 
-    const baca = (kunci) => {
-      try { return JSON.parse(localStorage.getItem(kunci)); } catch (e) { return null; }
-    };
+        const baca = (kunci) => {
+          try { return JSON.parse(localStorage.getItem(kunci)); } catch (e) { return null; }
+        };
 
-    // Helper kode huruf per poli
-    function kodePoli(poli) {
-      if (poli === 'Poli Umum') return 'A';
-      if (poli === 'Poli Gigi') return 'B';
-      if (poli === 'Pemeriksaan K3') return 'C';
-      return 'A';
-    }
-
-    // Angka dan antrian awal (sudah memakai format A1, B1, C1)
-    const data = baca(KUNCI) || {
-      tanggal,
-      total: 369,
-      hariIni: 2,
-      counter: { A: 2, B: 0, C: 0 },
-      antrian: [
-        { no: 'A1', nama: 'Wowok Agus Putek', poli: 'Poli Umum', status: 'Periksa' },
-        { no: 'A2', nama: 'Mahmud Orang', poli: 'Poli Umum', status: 'Menunggu' }
-      ]
-    };
-    if (data.tanggal !== tanggal) {
-      Object.assign(data, { tanggal, hariIni: 0, counter: { A: 0, B: 0, C: 0 }, antrian: [] });
-    }
-    if (!data.counter) data.counter = { A: 0, B: 0, C: 0 };
-
-    // Buat nomor urut per poli (mulai dari 1)
-    function buatNomorAntrian(poli) {
-      const kode = kodePoli(poli);
-      data.counter[kode] = (data.counter[kode] || 0) + 1;
-      return kode + data.counter[kode]; // hasil: A1, B1, C1, dst.
-    }
-
-    // Kunci 'data_dokter' sama dengan yang dipakai dokter.html
-    const dokter = baca('data_dokter') || [
-      { nama: 'dr. Tirta Mandira H.', status: 'Aktif', jadwal: 'Senin - Rabu' },
-      { nama: 'drg. Lestari Putri', status: 'Aktif', jadwal: 'Selasa - Kamis' },
-      { nama: 'dr. Hendra Kusuma, M.KK', status: 'Cuti', jadwal: "Senin - Jum'at" },
-      { nama: 'dr. Ahmad Fauzi', status: 'Aktif', jadwal: 'Kamis - Sabtu' },
-      { nama: 'dr. Nadia Safitri', status: 'Cuti', jadwal: 'Senin - Sabtu' }
-    ];
-
-    // textContent mencegah input dibaca sebagai HTML
-    function isiTabel(tbody, daftar, kolom) {
-      tbody.replaceChildren();
-      for (let i = 0; i < Math.max(daftar.length, BARIS_MINIMUM); i++) {
-        const tr = tbody.insertRow();
-        for (let k = 0; k < kolom.length; k++) {
-          const sel = tr.insertCell();
-          if (daftar[i]) sel.append(kolom[k](daftar[i]));
+        // Helper kode huruf per poli
+        function kodePoli(poli) {
+          if (poli === 'Poli Umum') return 'A';
+          if (poli === 'Poli Gigi') return 'B';
+          if (poli === 'Pemeriksaan K3') return 'C';
+          return 'A';
         }
-      }
-    }
 
-    function tombolAksi(pasien) {
-      const b = document.createElement('button');
-      b.className = 'btn btn-sm btn-primary';
-      b.textContent = pasien.status === 'Menunggu' ? 'Panggil' : 'Selesai';
-      b.onclick = () => {
-        if (pasien.status === 'Menunggu') {
-          pasien.status = 'Periksa';
-          localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'periksa');
-        } else {
-          localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'selesai');
-          data.antrian.splice(data.antrian.indexOf(pasien), 1);
+        // Angka dan antrian awal (sudah memakai format A1, B1, C1)
+        const data = baca(KUNCI) || {
+          tanggal,
+          total: 369,
+          hariIni: 2,
+          counter: { A: 2, B: 0, C: 0 },
+          antrian: [
+            { no: 'A1', nama: 'Wowok Agus Putek', poli: 'Poli Umum', status: 'Periksa' },
+            { no: 'A2', nama: 'Mahmud Orang', poli: 'Poli Umum', status: 'Menunggu' }
+          ]
+        };
+        if (data.tanggal !== tanggal) {
+          Object.assign(data, { tanggal, hariIni: 0, counter: { A: 0, B: 0, C: 0 }, antrian: [] });
         }
+        if (!data.counter) data.counter = { A: 0, B: 0, C: 0 };
+
+        // Buat nomor urut per poli (mulai dari 1)
+        function buatNomorAntrian(poli) {
+          const kode = kodePoli(poli);
+          data.counter[kode] = (data.counter[kode] || 0) + 1;
+          return kode + data.counter[kode]; // hasil: A1, B1, C1, dst.
+        }
+
+        // Kunci 'data_dokter' sama dengan yang dipakai dokter.html
+        const dokter = baca('data_dokter') || [
+          { nama: 'dr. Tirta Mandira H.', status: 'Aktif', jadwal: 'Senin - Rabu' },
+          { nama: 'drg. Lestari Putri', status: 'Aktif', jadwal: 'Selasa - Kamis' },
+          { nama: 'dr. Hendra Kusuma, M.KK', status: 'Cuti', jadwal: "Senin - Jum'at" },
+          { nama: 'dr. Ahmad Fauzi', status: 'Aktif', jadwal: 'Kamis - Sabtu' },
+          { nama: 'dr. Nadia Safitri', status: 'Cuti', jadwal: 'Senin - Sabtu' }
+        ];
+
+        // textContent mencegah input dibaca sebagai HTML
+        function isiTabel(tbody, daftar, kolom) {
+          tbody.replaceChildren();
+          for (let i = 0; i < Math.max(daftar.length, BARIS_MINIMUM); i++) {
+            const tr = tbody.insertRow();
+            for (let k = 0; k < kolom.length; k++) {
+              const sel = tr.insertCell();
+              if (daftar[i]) sel.append(kolom[k](daftar[i]));
+            }
+          }
+        }
+
+        function tombolAksi(pasien) {
+          const b = document.createElement('button');
+          b.className = 'btn btn-sm btn-primary';
+          b.textContent = pasien.status === 'Menunggu' ? 'Panggil' : 'Selesai';
+          b.onclick = () => {
+            if (pasien.status === 'Menunggu') {
+              pasien.status = 'Periksa';
+              localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'periksa');
+            } else {
+              localStorage.setItem('status_antrian_' + pasien.no.toLowerCase(), 'selesai');
+              const idx = data.antrian.indexOf(pasien);
+              if (idx !== -1) data.antrian.splice(idx, 1);
+            }
+            tampilkan();
+          };
+          return b;
+        }
+
+        function tampilkan() {
+          const aktif = dokter.filter((d) => d.status === 'Aktif');
+          $('total').textContent = data.total;
+          $('hariIni').textContent = data.hariIni;
+          $('dokterAktif').textContent = aktif.length;
+          isiTabel($('antrian'), data.antrian,
+            [(p) => p.no, (p) => p.nama, (p) => p.poli, (p) => p.status, tombolAksi]);
+          isiTabel($('jadwal'), aktif, [(d) => d.nama, (d) => d.jadwal]);
+          try { localStorage.setItem(KUNCI, JSON.stringify(data)); } catch (e) { }
+        }
+
+        $('formPasien').onsubmit = (e) => {
+          e.preventDefault();
+          const nama = $('nama').value.trim();
+          const poli = $('poli').value;
+          if (!nama) return;
+
+          data.total++;
+          data.hariIni++;
+          data.antrian.push({
+            no: buatNomorAntrian(poli),
+            nama,
+            poli,
+            status: 'Menunggu'
+          });
+          e.target.reset();
+          tampilkan();
+        };
+
+        // Perbarui jika data dokter atau antrian diubah dari tab lain
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'data_dokter' || e.key === 'data_dashboard') location.reload();
+        });
+
+        // Tampilkan data saat halaman pertama kali dimuat
         tampilkan();
-      };
-      return b;
-    }
-
-    function tampilkan() {
-      const aktif = dokter.filter((d) => d.status === 'Aktif');
-      $('total').textContent = data.total;
-      $('hariIni').textContent = data.hariIni;
-      $('dokterAktif').textContent = aktif.length;
-      isiTabel($('antrian'), data.antrian,
-        [(p) => p.no, (p) => p.nama, (p) => p.poli, (p) => p.status, tombolAksi]);
-      isiTabel($('jadwal'), aktif, [(d) => d.nama, (d) => d.jadwal]);
-      try { localStorage.setItem(KUNCI, JSON.stringify(data)); } catch (e) { }
-    }
-
-    $('formPasien').onsubmit = (e) => {
-      e.preventDefault();
-      const nama = $('nama').value.trim();
-      const poli = $('poli').value;
-      if (!nama) return;
-
-      data.total++;
-      data.hariIni++;
-      data.antrian.push({
-        no: buatNomorAntrian(poli),
-        nama,
-        poli,
-        status: 'Menunggu'
-      });
-      e.target.reset();
-      tampilkan();
-    };
-
-    // Perbarui jika data dokter atau antrian diubah dari tab lain
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'data_dokter' || e.key === 'data_dashboard') location.reload();
-    });
-
-    // Tampilkan data saat halaman pertama kali dimuat
-    tampilkan();
-  </script>
+      </script>
 </body>
 
 </html>
